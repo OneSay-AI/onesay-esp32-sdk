@@ -1,0 +1,78 @@
+version: 0.1.11
+description: OneSay ESP32 SDK, realtime voice for ESP-IDF firmware
+license: Apache-2.0
+dependencies:
+  idf: ==6.0.2
+  livekit/livekit:
+    git: https://github.com/livekit/client-sdk-esp32.git
+    path: components/livekit
+    version: fbf09edf27a504d82119f730a35bf00fa287f7c1
+    require: private
+    matches:
+    - if: $CONFIG{ONESAY_RTC_ENABLED} == True
+  tempotian/media_lib_utils:
+    version: ==0.9.0
+    require: private
+    matches:
+    - if: $CONFIG{ONESAY_RTC_ENABLED} == True
+  espressif/esp_websocket_client:
+    git: https://github.com/espressif/esp-protocols.git
+    path: components/esp_websocket_client
+    version: 70bf122fc8bc74622dcf7e15233b5b2af9088df5
+    require: private
+  json:
+    path: third_party/idf_compat/json
+    require: private
+    matches:
+    - if: $CONFIG{ONESAY_RTC_ENABLED} == True
+  tempotian/media_lib_sal:
+    path: third_party/idf_compat/onesay_sal_forwarder
+    require: 'no'
+    matches:
+    - if: $CONFIG{ONESAY_RTC_ENABLED} == True
+overrides:
+- espressif/esp_websocket_client:
+    with:
+      espressif/esp_websocket_client:
+        git: https://github.com/espressif/esp-protocols.git
+        path: components/esp_websocket_client
+        version: 70bf122fc8bc74622dcf7e15233b5b2af9088df5
+    reason: Preserve the existing exact OneSay Task pin as the single shared upstream
+      WebSocket source.
+- tempotian/media_lib_sal:
+    with:
+      tempotian/media_lib_sal:
+        path: third_party/idf_compat/onesay_sal_forwarder
+        require: 'no'
+        matches:
+        - if: $CONFIG{ONESAY_RTC_ENABLED} == True
+    reason: Local metadata retains the declared dependency identity and selects
+      the official SAL implementation. Suppress automatic old-namespace CMake
+      injection; upstream requirements still link the sole official SAL target.
+- espressif/media_lib_sal:
+    with:
+      espressif/media_lib_sal:
+        version: ==1.0.2
+        matches:
+        - if: $CONFIG{ONESAY_RTC_ENABLED} == True
+    reason: Keep the same IDF 6 PSA and TLS layer for the official split
+      utility dependency.
+- espressif/esp_peer:
+    with:
+      espressif/esp_peer:
+        version: ==1.5.7
+        matches:
+        - if: $CONFIG{ONESAY_RTC_ENABLED} == True
+    reason: Pin the RTC transitive version. Upstream requires a range, so a
+      lock-free firmware resolution would otherwise pick newer releases than the
+      tested graph.
+- espressif/usb:
+    with:
+      espressif/usb:
+        version: ==1.5.0
+        registry_url: https://components.espressif.com
+        matches:
+        - if: $CONFIG{ONESAY_RTC_ENABLED} == True
+    reason: Pin the RTC transitive version. Upstream requires a range, so a
+      lock-free firmware resolution would otherwise pick newer releases than the
+      tested graph. The registry URL keeps the form the lock records.

@@ -1,0 +1,14 @@
+menu "BOX-3 reference example"
+
+config BOX3_BOARD_DIAGNOSTICS
+    bool "Print stack, frame and SDK diagnostics on the serial console"
+    default n
+    select FREERTOS_GENERATE_RUN_TIME_STATS
+    help
+        Adds a stack monitor, frame counters through link-time wrappers, and INFO logs
+        from the SDK's Control client and LiveKit's engine. The lines carry numbers and,
+        from LiveKit's engine, track identifiers. Useful while bringing up a board.
+        Turns on FreeRTOS run-time statistics, so the once-a-second line can report each
+        core's idle share.
+
+endmenu

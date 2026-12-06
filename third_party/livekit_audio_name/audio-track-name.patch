@@ -1,0 +1,269 @@
+diff --git a/core/engine.c b/core/engine.c
+index c863408..ed59058 100644
+--- a/core/engine.c
++++ b/core/engine.c
+@@ -22,6 +22,7 @@
+ #include "esp_capture_sink.h"
+ #include <inttypes.h>
+ #include <stdlib.h>
++#include <stdatomic.h>
+ #include "esp_log.h"
+ #include "url.h"
+ #include "signaling.h"
+@@ -34,7 +35,7 @@
+ static const char* TAG = "livekit_engine";
+ 
+ /// Maximum time `engine_destroy` waits for the engine task to exit before
+-/// forcibly deleting it.
++/// returning failure with ownership retained.
+ #define ENGINE_TASK_JOIN_TIMEOUT_MS 5000
+ 
+ // MARK: - Type definitions
+@@ -109,7 +110,10 @@ typedef struct {
+ 
+     av_render_handle_t renderer_handle;
+     esp_capture_sink_handle_t capturer_path;
+-    bool is_media_streaming;
++    atomic_bool is_media_streaming;
++    SemaphoreHandle_t media_done_sem;
++    bool media_task_pending;
++    bool capture_started;
+ 
+     char* server_url;
+     char* token;
+@@ -119,7 +123,7 @@ typedef struct {
+     SemaphoreHandle_t task_done_sem;
+     QueueHandle_t event_queue;
+     TimerHandle_t timer;
+-    bool is_running;
++    atomic_bool is_running;
+     uint16_t retry_count;
+     livekit_failure_reason_t failure_reason;
+ } engine_t;
+@@ -272,20 +276,35 @@ static void media_stream_task(void *arg)
+         }
+         media_lib_thread_sleep(CONFIG_LK_PUB_INTERVAL_MS);
+     }
++    // No engine or media owner access is permitted after completion is signaled.
++    xSemaphoreGive(eng->media_done_sem);
+     media_lib_thread_destroy(NULL);
+ }
+ 
++static engine_err_t media_stream_end(engine_t *eng);
++
+ static engine_err_t media_stream_begin(engine_t *eng)
+ {
++    if (eng->media_task_pending || eng->capture_started) {
++        return ENGINE_ERR_MEDIA;
++    }
++    if (eng->media_done_sem == NULL) {
++        eng->media_done_sem = xSemaphoreCreateBinary();
++        if (eng->media_done_sem == NULL) return ENGINE_ERR_NO_MEM;
++    }
++    eng->capture_started = true;
+     if (esp_capture_start(eng->options.media.capturer) != ESP_CAPTURE_ERR_OK) {
+         ESP_LOGE(TAG, "Failed to start capture");
++        media_stream_end(eng);
+         return ENGINE_ERR_MEDIA;
+     }
+     media_lib_thread_handle_t handle = NULL;
+     eng->is_media_streaming = true;
++    eng->media_task_pending = true;
+     if (media_lib_thread_create_from_scheduler(&handle, "lk_eng_stream", media_stream_task, eng) != ESP_OK) {
+         ESP_LOGE(TAG, "Failed to create media stream thread");
+-        eng->is_media_streaming = false;
++        eng->media_task_pending = false;
++        media_stream_end(eng);
+         return ENGINE_ERR_MEDIA;
+     }
+     return ENGINE_ERR_NONE;
+@@ -293,11 +312,21 @@ static engine_err_t media_stream_begin(engine_t *eng)
+ 
+ static engine_err_t media_stream_end(engine_t *eng)
+ {
+-    if (!eng->is_media_streaming) {
+-        return ENGINE_ERR_NONE;
+-    }
+     eng->is_media_streaming = false;
+-    esp_capture_stop(eng->options.media.capturer);
++    if (eng->capture_started) {
++        int stopped = esp_capture_stop(eng->options.media.capturer);
++        if (stopped != ESP_CAPTURE_ERR_OK && stopped != ESP_CAPTURE_ERR_INVALID_STATE) {
++            return ENGINE_ERR_MEDIA;
++        }
++        eng->capture_started = false;
++    }
++    if (eng->media_task_pending) {
++        if (xSemaphoreTake(eng->media_done_sem, pdMS_TO_TICKS(ENGINE_TASK_JOIN_TIMEOUT_MS)) != pdTRUE) {
++            ESP_LOGW(TAG, "Media task did not exit in time; retaining owners");
++            return ENGINE_ERR_MEDIA;
++        }
++        eng->media_task_pending = false;
++    }
+     return ENGINE_ERR_NONE;
+ }
+ 
+@@ -749,12 +778,16 @@ static void handle_participant_update(engine_t *eng, const livekit_pb_participan
+ }
+ 
+ /// Cleans up resources and state from the previous connection.
+-static void cleanup_previous_connection(engine_t *eng)
++static bool cleanup_previous_connection(engine_t *eng)
+ {
+-    media_stream_end(eng);
++    if (media_stream_end(eng) != ENGINE_ERR_NONE) {
++        eng->failure_reason = LIVEKIT_FAILURE_REASON_MEDIA_FAILURE;
++        return false;
++    }
+     signal_close(eng->signal_handle);
+     destroy_peer_connections(eng);
+     memset(&eng->session, 0, sizeof(eng->session));
++    return true;
+ }
+ 
+ // MARK: - State: Disconnected
+@@ -768,6 +801,7 @@ static bool handle_state_disconnected(engine_t *eng, const engine_event_t *ev)
+             eng->retry_count = 0;
+             break;
+         case EV_CMD_CONNECT:
++            if ((eng->media_task_pending || eng->capture_started) && !cleanup_previous_connection(eng)) break;
+             SAFE_FREE(eng->server_url);
+             SAFE_FREE(eng->token);
+             eng->server_url = ev->detail.cmd_connect.server_url;
+@@ -892,7 +926,10 @@ static bool handle_state_connected(engine_t *eng, const engine_event_t *ev)
+         case _EV_STATE_ENTER:
+             eng->retry_count = 0;
+             eng->failure_reason = LIVEKIT_FAILURE_REASON_NONE;
+-            media_stream_begin(eng);
++            if (media_stream_begin(eng) != ENGINE_ERR_NONE) {
++                eng->failure_reason = LIVEKIT_FAILURE_REASON_MEDIA_FAILURE;
++                event_enqueue(eng, &(engine_event_t){ .type = EV_CMD_CLOSE }, true);
++            }
+             break;
+         case EV_CMD_CLOSE:
+             signal_send_leave(eng->signal_handle);
+@@ -980,7 +1017,10 @@ static bool handle_state_backoff(engine_t *eng, const engine_event_t *ev)
+ {
+     switch (ev->type) {
+         case _EV_STATE_ENTER:
+-            cleanup_previous_connection(eng);
++            if (!cleanup_previous_connection(eng)) {
++                event_enqueue(eng, &(engine_event_t){ .type = EV_MAX_RETRIES_REACHED }, true);
++                break;
++            }
+ 
+             eng->retry_count++;
+             if (eng->retry_count > CONFIG_LK_MAX_RETRIES) {
+@@ -999,6 +1039,7 @@ static bool handle_state_backoff(engine_t *eng, const engine_event_t *ev)
+             eng->state = ENGINE_STATE_DISCONNECTED;
+             break;
+         case EV_TIMER_EXP:
++            if (eng->media_task_pending || eng->capture_started) break;
+             eng->state = ENGINE_STATE_CONNECTING;
+             break;
+         case _EV_STATE_EXIT:
+@@ -1142,17 +1183,6 @@ engine_handle_t engine_init(const engine_options_t *options)
+         goto _init_failed;
+     }
+ 
+-    if (xTaskCreate(
+-        engine_task,
+-        "engine_task",
+-        CONFIG_LK_ENGINE_TASK_STACK_SIZE,
+-        (void *)eng,
+-        5,
+-        &eng->task_handle
+-    ) != pdPASS) {
+-        goto _init_failed;
+-    }
+-
+     eng->timer = xTimerCreate(
+         "lk_engine_timer",
+         pdMS_TO_TICKS(1000),
+@@ -1178,6 +1208,17 @@ engine_handle_t engine_init(const engine_options_t *options)
+     if (enable_capture_sink(eng) != ENGINE_ERR_NONE) {
+         goto _init_failed;
+     }
++    // Start callbacks only after initialization can no longer fail.
++    if (xTaskCreate(
++        engine_task,
++        "engine_task",
++        CONFIG_LK_ENGINE_TASK_STACK_SIZE,
++        (void *)eng,
++        5,
++        &eng->task_handle
++    ) != pdPASS) {
++        goto _init_failed;
++    }
+     return eng;
+ 
+ _init_failed:
+@@ -1199,10 +1240,10 @@ engine_err_t engine_destroy(engine_handle_t handle)
+ 
+         // Join the task rather than deleting it here: the task self-deletes via
+         // vTaskDelete(NULL), so deleting `task_handle` could act on a stale handle
+-        // and crash. Only force deletion if the task fails to exit in time.
++        // and crash. Retain the engine if completion cannot be established.
+         if (xSemaphoreTake(eng->task_done_sem, pdMS_TO_TICKS(ENGINE_TASK_JOIN_TIMEOUT_MS)) != pdTRUE) {
+-            ESP_LOGW(TAG, "Engine task did not exit in time; forcing deletion");
+-            vTaskDelete(eng->task_handle);
++            ESP_LOGW(TAG, "Engine task did not exit in time; retaining owners");
++            return ENGINE_ERR_OTHER;
+         }
+         eng->task_handle = NULL;
+     }
+@@ -1215,7 +1256,11 @@ engine_err_t engine_destroy(engine_handle_t handle)
+         eng->timer = NULL;
+     }
+ 
+-    media_stream_end(eng);
++    if (media_stream_end(eng) != ENGINE_ERR_NONE) return ENGINE_ERR_MEDIA;
++    if (eng->media_done_sem != NULL) {
++        vSemaphoreDelete(eng->media_done_sem);
++        eng->media_done_sem = NULL;
++    }
+ 
+     if (eng->signal_handle != NULL) {
+         signal_destroy(eng->signal_handle);
+diff --git a/core/livekit.c b/core/livekit.c
+index 109aa3d..d6d951e 100644
+--- a/core/livekit.c
++++ b/core/livekit.c
+@@ -278,6 +278,22 @@ livekit_err_t livekit_room_create(livekit_room_handle_t *handle, const livekit_r
+         return LIVEKIT_ERR_NONE;
+     } while (0);
+ 
++    // Join the engine before releasing its callback context and managers.
++    if (room->engine != NULL) {
++        if (engine_destroy(room->engine) != ENGINE_ERR_NONE) {
++            *handle = (livekit_room_handle_t)room;
++            return LIVEKIT_ERR_ENGINE;
++        }
++    }
++    if (room->rpc_manager != NULL) {
++        rpc_manager_destroy(room->rpc_manager);
++    }
++    if (room->data_stream_reader != NULL) {
++        data_stream_reader_destroy(room->data_stream_reader);
++    }
++    if (room->data_stream_writer != NULL) {
++        data_stream_writer_destroy(room->data_stream_writer);
++    }
+     free(room);
+     return ret;
+ }
+@@ -289,10 +305,10 @@ livekit_err_t livekit_room_destroy(livekit_room_handle_t handle)
+         return LIVEKIT_ERR_INVALID_ARG;
+     }
+     livekit_room_close(handle);
+-    engine_destroy(room->engine);
+-    rpc_manager_destroy(room->rpc_manager);
+-    data_stream_reader_destroy(room->data_stream_reader);
+-    data_stream_writer_destroy(room->data_stream_writer);
++    if (engine_destroy(room->engine) != ENGINE_ERR_NONE) return LIVEKIT_ERR_ENGINE;
++    if (room->rpc_manager != NULL) rpc_manager_destroy(room->rpc_manager);
++    if (room->data_stream_reader != NULL) data_stream_reader_destroy(room->data_stream_reader);
++    if (room->data_stream_writer != NULL) data_stream_writer_destroy(room->data_stream_writer);
+     free(room);
+     return LIVEKIT_ERR_NONE;
+ }

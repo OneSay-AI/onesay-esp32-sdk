@@ -1,0 +1,5 @@
+# LiveKit's examples/minimal partitions.csv (client-sdk-esp32 fbf09edf27), the same offsets and a 3 MB factory app: with esp_capture's
+# AEC source (esp-sr's AFE) the image is about 2.1 MB, over the 1.9 MiB of the agent_call example's table. The reference boards have 16 MB of flash.
+nvs,      data, nvs,     0x9000,  0x6000,
+phy_init, data, phy,     0xf000,  0x1000,
+factory,  app,  factory, 0x10000, 3M,

@@ -1,0 +1,73 @@
+menu "OneSay"
+
+config ONESAY_RTC_ENABLED
+    bool "Enable RTC"
+    default n
+    help
+        Enables RTC: joining a room, publishing and receiving audio, packets,
+        streams and RPC, through LiveKit's official ESP32 runtime.
+        Load this component's sdkconfig.rtc.defaults before project defaults.
+        The build checks the required audio and security configuration.
+
+config ONESAY_RTC_SIGNALING_TASK_STACK_SIZE
+    int "LiveKit signaling WebSocket client task stack (bytes)"
+    range 6144 16384
+    default 8192
+    help
+        Stack of the WebSocket client task that carries LiveKit's signaling: it
+        runs the TLS handshake and the signaling callback. LiveKit sets none, and
+        the client's own 4 KiB default overflowed on an ESP32-S3-BOX-3.
+        Raise it only with a measured high-water
+        mark; it is internal RAM.
+
+config ONESAY_WEBSOCKET_TASK_STACK_SIZE
+    int "Task WebSocket client task stack (bytes)"
+    range 6144 16384
+    default 8192
+    help
+        Stack of the ESP-IDF WebSocket client task that carries the Task
+        connection: it runs the TLS handshake and the SDK's event callback.
+        The client's own 4 KiB default overflowed on an ESP32-S3-BOX-3.
+        Raise it only with a measured
+        high-water mark; it is internal RAM.
+
+config ONESAY_CUSTOM_ENVIRONMENT
+    bool "Firmware can select ONESAY_ENVIRONMENT_CUSTOM"
+    default y if ONESAY_CUSTOM_CONTROL_API_URL != "https://custom.invalid/v1" || ONESAY_CUSTOM_REALTIME_URL != "wss://custom.invalid/v1"
+    default n
+    help
+        On when the firmware may select ONESAY_ENVIRONMENT_CUSTOM, another
+        regional node whose two URLs you set below. It is on by default once
+        either URL is set. Off, the firmware uses the SDK's built-in Production
+        addresses (ONESAY_ENVIRONMENT_PRODUCTION) and the SDK refuses
+        ONESAY_ENVIRONMENT_CUSTOM at runtime.
+
+config ONESAY_CUSTOM_ENDPOINTS_CHECK
+    bool "Stop the build when the ONESAY_ENVIRONMENT_CUSTOM URLs are unset"
+    depends on ONESAY_CUSTOM_ENVIRONMENT
+    default y
+    help
+        With ONESAY_CUSTOM_ENVIRONMENT on, the build fails, naming both
+        settings, unless the Control API URL starts with https:// and the
+        Realtime URL with wss://, as the SDK checks at runtime. The check runs
+        at build time, so idf.py menuconfig still opens; set the URLs in the
+        project's sdkconfig.defaults before idf.py set-target,
+        not later in idf.py menuconfig (docs/QUICKSTART.md).
+
+config ONESAY_CUSTOM_CONTROL_API_URL
+    string "Control API URL for ONESAY_ENVIRONMENT_CUSTOM"
+    default "https://custom.invalid/v1"
+    help
+        The Control API URL OneSay gives you for your environment. Required when
+        firmware selects ONESAY_ENVIRONMENT_CUSTOM. The default resolves nowhere.
+        Set it in the project's sdkconfig.defaults before idf.py set-target.
+
+config ONESAY_CUSTOM_REALTIME_URL
+    string "Realtime URL for ONESAY_ENVIRONMENT_CUSTOM"
+    default "wss://custom.invalid/v1"
+    help
+        The Realtime URL OneSay gives you for your environment. Required when
+        firmware selects ONESAY_ENVIRONMENT_CUSTOM. The default resolves nowhere.
+        Set it in the project's sdkconfig.defaults before idf.py set-target.
+
+endmenu

@@ -1,0 +1,9 @@
+build/
+managed_components/
+dependencies.lock
+sdkconfig
+sdkconfig.old
+components/onesay
+components/codec_board
+nvs.csv
+nvs.bin

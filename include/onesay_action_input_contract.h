@@ -1,0 +1,53 @@
+/* Generated from canonical Action specs b442540b23c2af9877d21bd0a993e9be041fc7970c6f92ea9703a0402a15fbd7. DO NOT EDIT. */
+#ifndef ONESAY_ACTION_INPUT_CONTRACT_H
+#define ONESAY_ACTION_INPUT_CONTRACT_H
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include "onesay_application_session_contract.h"
+#define ONESAY_ACTION_INPUT_SPEC_SHA256 "b442540b23c2af9877d21bd0a993e9be041fc7970c6f92ea9703a0402a15fbd7"
+/* Shared owned inputs. Construction is not strict wire validation, current
+ * permission, Consent, Delegation or permission to execute an Action. */
+#include "onesay_action_room_create_input.h"
+#include "onesay_action_room_close_input.h"
+#include "onesay_action_task_cancel_input.h"
+#include "onesay_application_session_contract.h"
+#include "onesay_action_signal_open_input.h"
+#include "onesay_delegation_contract.h"
+#include "onesay_action_delegation_standing_create_input.h"
+#include "onesay_action_delegation_standing_revoke_input.h"
+#include "onesay_action_device_agent_call_start_input.h"
+#include "onesay_action_device_agent_call_read_input.h"
+#include "onesay_action_rtc_connection_create_input.h"
+#include "onesay_action_rtc_connection_read_input.h"
+#include "onesay_action_rtc_connection_revoke_input.h"
+#include "onesay_action_rtc_media_key_read_input.h"
+#include "onesay_action_rtc_connection_presence_read_input.h"
+#include "onesay_action_rtc_publication_end_input.h"
+#include "onesay_action_agent_execution_create_input.h"
+#include "onesay_action_agent_execution_read_input.h"
+#include "onesay_action_agent_execution_stop_input.h"
+#include "onesay_action_agent_sandbox_session_read_input.h"
+#include "onesay_action_agent_sandbox_start_input.h"
+#include "onesay_action_agent_sandbox_stop_input.h"
+#include "onesay_action_agent_sandbox_action_approve_input.h"
+#include "onesay_action_inbox_enable_input.h"
+#include "onesay_action_inbox_disable_input.h"
+#include "onesay_action_inbox_read_input.h"
+#include "onesay_action_inbox_credentials_rotate_input.h"
+#include "onesay_action_artifact_list_input.h"
+#include "onesay_action_artifact_read_input.h"
+#include "onesay_action_artifact_summary_create_input.h"
+#include "onesay_action_call_content_retain_input.h"
+#include "onesay_action_call_content_withdraw_input.h"
+#include "onesay_action_agent_call_start_input.h"
+#include "onesay_action_voice_widget_publish_input.h"
+#include "onesay_action_commerce_catalog_read_input.h"
+#include "onesay_action_commerce_order_read_input.h"
+#include "onesay_action_commerce_order_quote_input.h"
+#include "onesay_action_commerce_order_create_input.h"
+#include "onesay_action_commerce_order_lines_replace_input.h"
+#include "onesay_action_commerce_order_submit_input.h"
+#include "onesay_action_commerce_order_payment_request_input.h"
+#include "onesay_action_commerce_order_cancel_input.h"
+#endif

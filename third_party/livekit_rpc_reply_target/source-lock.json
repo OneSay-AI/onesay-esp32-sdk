@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "upstream_commit": "fbf09edf27a504d82119f730a35bf00fa287f7c1",
+  "upstream_version": "0.3.11",
+  "patch_sha256": "39b2d19cba527267d39e8c861d10b4ba715a10a7bfa7214ed37f8c6fe372b90f",
+  "inputs": [
+    {
+      "path": "core/rpc_manager.c",
+      "sha256": "0b89c5ef41bbd90506dc28bed464a0b2585ffa1d046a0a6e0472d75512a4b53e"
+    },
+    {
+      "path": "core/rpc_manager.h",
+      "sha256": "ba625c6a2b27edbf834e22a5897cfd6d4f0dbab356b8a3309a349d6a04f3bb80"
+    },
+    {
+      "path": "include/livekit_rpc.h",
+      "sha256": "9026e5ac109272578640376576a4e020245bf8292cd8f531250be600c601719f"
+    },
+    {
+      "path": ".component_hash",
+      "sha256": "de01600db8d12fbdb84c6c9847ac5ea00d81154ab7fca547458cd0c9fabcc9c7"
+    },
+    {
+      "path": "idf_component.yml",
+      "sha256": "862ad4ec7f264744bb7a004e88b652ca853da5abe22abf8b21f529fc858431d4"
+    },
+    {
+      "path": "Kconfig",
+      "sha256": "9ed21195ebb1c69e374f9d620af1d7ab242af843369f4b4f6dc8b58edc4d7f7a"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "sha256": "8f3841ed9acb1947c70813125ad03bd2a232e183cbab972b95c592bf91e9a4fe"
+    }
+  ],
+  "outputs": {
+    "core/rpc_manager.c": "5501382a5e586039a8669595bfe23be43ca01dd0d753d5dbb82f0207d7bbd678"
+  }
+}

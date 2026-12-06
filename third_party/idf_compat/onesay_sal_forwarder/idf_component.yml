@@ -1,0 +1,6 @@
+version: 0.0.0
+description: OneSay build metadata forwarding to official SAL; version identifies this wrapper only, not an upstream release
+dependencies:
+  espressif/media_lib_sal:
+    version: "==1.0.2"
+    require: public

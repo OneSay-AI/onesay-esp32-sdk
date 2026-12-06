@@ -1,0 +1,18 @@
+## The registry packages this media port uses, under their own terms. Fetched at build time.
+dependencies:
+  espressif/esp_codec_dev: "==1.4.0"
+  ## esp_capture's AEC source, as LiveKit's minimal example uses it. It comes with the SDK's RTC dependencies (LiveKit requires it),
+  ## so it is declared only once the RTC settings exist; the version is the one LiveKit's graph resolves.
+  espressif/esp_capture:
+    version: "==0.7.11"
+    require: private
+    matches:
+    - if: $CONFIG{ONESAY_RTC_ENABLED} == True
+  ## esp-sr (the AFE under that source, and the voice detector this board uses) at the version LiveKit's graph takes: LiveKit's minimal
+  ## declares none, and esp_capture 0.7.11's own manifest pins 2.1.5. Declared with the same RTC settings: 2.1.5 needs IDF's json, which
+  ## the SDK's compat brings only with them, and an open version made the first solve fetch the newest esp-sr before they existed.
+  espressif/esp-sr:
+    version: "==2.1.5"
+    require: private
+    matches:
+    - if: $CONFIG{ONESAY_RTC_ENABLED} == True

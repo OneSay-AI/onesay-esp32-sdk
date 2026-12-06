@@ -1,0 +1,16 @@
+# Application defaults, loaded after components/onesay/sdkconfig.rtc.defaults.
+# Board settings (flash size, PSRAM, console) belong to your board's file.
+# The Task+RTC image exceeds 1 MiB: official 1500 KiB single-app table, no OTA.
+CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y
+# Size optimization (-Os) keeps a firmware component with Wi-Fi bring-up inside that table; a product image
+# with a larger application partition can choose performance optimization instead.
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+# Official LiveKit test_app general setting; 1 ms ticks for capture pacing.
+CONFIG_FREERTOS_HZ=1000
+# Control HTTPS/TLS runs on the application task, the capability-report publish before the Task connect included
+# (12288 overflowed there on the reference board).
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=20480
+# Content-free serial: SDK, IDF and firmware network INFO logs can carry endpoints
+# or network identifiers. The smoke summary itself uses stdout, not ESP_LOG.
+CONFIG_LOG_DEFAULT_LEVEL_WARN=y
+CONFIG_BOOTLOADER_LOG_LEVEL_WARN=y

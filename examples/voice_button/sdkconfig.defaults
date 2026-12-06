@@ -1,0 +1,7 @@
+# The capability-report publish and the Task bootstrap run TLS on the application task (20480 measured with 7,468 B
+# to spare on the reference board).
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=20480
+CONFIG_MBEDTLS_HAVE_TIME=y
+CONFIG_MBEDTLS_HAVE_TIME_DATE=y
+CONFIG_MBEDTLS_SSL_PROTO_TLS1_2=y
+# CONFIG_MBEDTLS_SSL_PROTO_TLS1_3 is not set

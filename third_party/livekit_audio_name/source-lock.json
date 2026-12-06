@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "upstream_commit": "fbf09edf27a504d82119f730a35bf00fa287f7c1",
+  "upstream_version": "0.3.11",
+  "patch_sha256": "a101a276e72c6664806913c54ffaa03f9f6d5058b0b872beaf88d9ec2c0f40ec",
+  "inputs": [
+    {
+      "path": "core/livekit.c",
+      "sha256": "fadecf99b5dbf66add5685369f4ad3b6b3190256384f6a77d35063f6f0e24ccd"
+    },
+    {
+      "path": "core/engine.c",
+      "sha256": "c3299df95a081029762944bb57c50ded71cfc249bcd899f419fa1ad9f9e142f6"
+    },
+    {
+      "path": ".component_hash",
+      "sha256": "de01600db8d12fbdb84c6c9847ac5ea00d81154ab7fca547458cd0c9fabcc9c7"
+    },
+    {
+      "path": "idf_component.yml",
+      "sha256": "862ad4ec7f264744bb7a004e88b652ca853da5abe22abf8b21f529fc858431d4"
+    },
+    {
+      "path": "Kconfig",
+      "sha256": "9ed21195ebb1c69e374f9d620af1d7ab242af843369f4b4f6dc8b58edc4d7f7a"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "sha256": "8f3841ed9acb1947c70813125ad03bd2a232e183cbab972b95c592bf91e9a4fe"
+    }
+  ],
+  "outputs": {
+    "core/livekit.c": "725f983709a0730ef3eb4218753cca2ffb1f8ce6e09a3459e8b95eaa70dd92d3",
+    "core/engine.c": "6e78a51055b7da485be6451c67fb74c039889fabfc82d5761029b14d06974f31"
+  }
+}

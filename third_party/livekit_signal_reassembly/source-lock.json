@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "upstream_commit": "fbf09edf27a504d82119f730a35bf00fa287f7c1",
+  "upstream_version": "0.3.11",
+  "patch_sha256": "d65fdc226c58543c83b4bd1a4bd6bea25e3120fdf95948c18135268a2a6422b1",
+  "inputs": [
+    {
+      "path": "core/signaling.c",
+      "sha256": "3cb3b80c8ceeac48a82237e52398d9e6f413559db90350322b21ce2bdc48c1f9"
+    },
+    {
+      "path": "core/signaling.h",
+      "sha256": "1a146d85049de33028a95fa9a3a3f80bf5b8bd14835877f753757bd39bd7dbfb"
+    },
+    {
+      "path": "core/protocol.h",
+      "sha256": "eb8d6019688dfce4948cc6036c8f45418e621746bab9d4d1fc5bc3910f143884"
+    },
+    {
+      "path": "core/utils.h",
+      "sha256": "d7503a0349ba44df05f48156353c3cf760c868a8eec7b4c289dbf6cf69f0932b"
+    },
+    {
+      "path": ".component_hash",
+      "sha256": "de01600db8d12fbdb84c6c9847ac5ea00d81154ab7fca547458cd0c9fabcc9c7"
+    },
+    {
+      "path": "idf_component.yml",
+      "sha256": "862ad4ec7f264744bb7a004e88b652ca853da5abe22abf8b21f529fc858431d4"
+    },
+    {
+      "path": "Kconfig",
+      "sha256": "9ed21195ebb1c69e374f9d620af1d7ab242af843369f4b4f6dc8b58edc4d7f7a"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "sha256": "8f3841ed9acb1947c70813125ad03bd2a232e183cbab972b95c592bf91e9a4fe"
+    }
+  ],
+  "outputs": {
+    "core/signaling.c": "a096c1bce15c8eacead3046cdbb2ec32494c0570f3cdf5245ff32afa115a3388"
+  }
+}

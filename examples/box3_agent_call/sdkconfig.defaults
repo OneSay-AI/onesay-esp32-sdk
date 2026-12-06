@@ -1,0 +1,31 @@
+# ESP32-S3-BOX-3 settings, loaded after the SDK's RTC defaults and the agent_call example's.
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_80M=y
+CONFIG_SPIRAM_IGNORE_NOTFOUND=y
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+CONFIG_FREERTOS_USE_TRACE_FACILITY=y
+CONFIG_LOG_MAXIMUM_LEVEL_INFO=y
+CONFIG_CODEC_I2C_BACKWARD_COMPATIBLE=n
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+# Memory settings from LiveKit's own components/livekit/examples/minimal/sdkconfig.defaults.
+CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
+CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=256
+CONFIG_SPIRAM_MALLOC_RESERVE_INTERNAL=8192
+CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
+CONFIG_FREERTOS_TIMER_TASK_STACK_DEPTH=4096
+# Opus does not fit 1.5 MB; LiveKit's minimal uses a custom table at 16 MB too.
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+# Lets the application task, which runs TLS handshakes, move off a CPU busy with capture and Wi-Fi.
+CONFIG_ESP_MAIN_TASK_AFFINITY_NO_AFFINITY=y
+# A performance build, as LiveKit's examples: the echo canceller, the Opus encoder and LiveKit's decoder and renderer share the two
+# cores while the Agent speaks. Not the examples' larger caches: they are carved from internal RAM, and with them this example had
+# 28 KB left at the start of a call, too little for LiveKit's engine.
+# CONFIG_COMPILER_OPTIMIZATION_SIZE is not set
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+# Code runs from the octal PSRAM, as in LiveKit's examples/minimal/sdkconfig.defaults. It costs no internal RAM, and without it the
+# capture, the echo canceller and the decoder starve core 0 while the Agent speaks.
+CONFIG_SPIRAM_FETCH_INSTRUCTIONS=y

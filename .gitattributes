@@ -1,0 +1,4 @@
+# Every file checks out exactly as committed, on every OS: no line-ending conversion. The build checks files by SHA-256
+# (third_party/livekit_audio_name/audio-track-name.patch against its source-lock.json; RELEASE-MANIFEST.json lists every file's
+# hash), so a converted line ending, for example from core.autocrlf=true on Windows, would stop it.
+* -text

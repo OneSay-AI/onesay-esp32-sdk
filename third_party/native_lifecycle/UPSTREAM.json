@@ -1,0 +1,77 @@
+{
+  "license": "Apache-2.0",
+  "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+  "sources": [
+    {
+      "repository": "espressif/esp-protocols",
+      "commit": "70bf122fc8bc74622dcf7e15233b5b2af9088df5",
+      "path": "components/esp_websocket_client/esp_websocket_client.c",
+      "git_blob": "6a6bfcbc0efedf3cff1e846b652e55a076fb95a2",
+      "bytes": 71402,
+      "sha256": "18041ec37d3456bc1ecb3275a78c3ae64679f57f049b5b05af169ef6b1857c77",
+      "adapted_file": "esp_websocket_client.c"
+    },
+    {
+      "repository": "espressif/esp-idf",
+      "commit": "7101770dc6db2667b3c477cc31365dd1acd6db4e",
+      "path": "components/tcp_transport/transport_ws.c",
+      "git_blob": "ad59360c5a8329091cdfb042bc3a0f818e2dd64b",
+      "bytes": 44753,
+      "sha256": "dbe8de842a538bb671229ae6e5ad476b54bd4fe846903c1f508e21d6ab593a03",
+      "adapted_file": "transport_ws.c"
+    },
+    {
+      "repository": "espressif/esp-idf",
+      "commit": "7101770dc6db2667b3c477cc31365dd1acd6db4e",
+      "path": "components/tcp_transport/transport_ssl.c",
+      "git_blob": "4a97b18ec48445ce38368f0e2beae86adebbcab7",
+      "bytes": 21772,
+      "sha256": "3159b43db7f820198fa8af96a7feafe4bd4cc4bc5d8a3808bf0bc86faf19bd15",
+      "adapted_file": "transport_ssl.c"
+    },
+    {
+      "repository": "espressif/esp-idf",
+      "commit": "7101770dc6db2667b3c477cc31365dd1acd6db4e",
+      "path": "components/esp-tls/esp_tls_mbedtls.c",
+      "git_blob": "ebcfba4cf113dc933b654e7441b5b4c0d0b4655f",
+      "bytes": 57254,
+      "sha256": "2ff48b5258cf0fc0dba48276cf97a84beb39f704cdef93f7c1e06dc6b6928a12",
+      "adapted_file": "esp_tls_mbedtls.c"
+    },
+    {
+      "repository": "espressif/esp-idf",
+      "commit": "7101770dc6db2667b3c477cc31365dd1acd6db4e",
+      "path": "components/esp_http_client/esp_http_client.c",
+      "bytes": 85677,
+      "sha256": "df008c18eb9a5c469edc6a84b8c0b78b720b3010d687838e06e001344d557488",
+      "adapted_file": "esp_http_client.c"
+    },
+    {
+      "repository": "espressif/esp-idf",
+      "commit": "7101770dc6db2667b3c477cc31365dd1acd6db4e",
+      "path": "components/esp_http_client/lib/http_header.c",
+      "bytes": 6551,
+      "sha256": "00f0a87700a112a1c8a60cf29ed1936182f05644284d7533c6fe3445a2df6f1b",
+      "adapted_file": "http_header.c"
+    },
+    {
+      "repository": "espressif/esp-idf",
+      "commit": "7101770dc6db2667b3c477cc31365dd1acd6db4e",
+      "path": "components/esp_http_client/lib/http_utils.c",
+      "bytes": 4285,
+      "sha256": "50bfee8e6ef9d0b74e590f58975c9d35ce32012579994012a6d0717743c6a84b",
+      "adapted_file": "http_utils.c"
+    },
+    {
+      "repository": "espressif/mbedtls",
+      "commit": "6cc42afad309e861f4c07e6f106e2ab14a9cb8e5",
+      "path": "library/ssl_tls.c",
+      "git_blob": "85e13071cd4e31ced38203cdeec33cd02f030416",
+      "bytes": 298814,
+      "sha256": "1beac5da2dd0f99f626c81651e9cecb921eb9725a9f17624851802b8c6259ddc",
+      "adapted_file": "ssl_tls.c",
+      "upstream_license": "Apache-2.0 OR GPL-2.0-or-later",
+      "selected_license": "Apache-2.0"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+key,type,encoding,value
+onesay_board,namespace,,
+wifi_ssid,data,string,YOUR_NETWORK
+wifi_pass,data,string,YOUR_PASSWORD
+dev_secret,data,hex2bin,HEX_OF_THE_DEVICE_SECRET
+dev_id,data,string,dev_YOUR_DEVICE
+prj_id,data,string,prj_YOUR_PROJECT
+penv_id,data,string,penv_YOUR_ENVIRONMENT
+app_id,data,string,app_YOUR_APPLICATION
+src_id,data,string,src_YOUR_MICROPHONE_SOURCE
+room_id,data,string,room_YOUR_ROOM
+rtc_app_sess,data,string,appsess_YOUR_APP_SESSION
+rtc_conn_dlg,data,string,dlg_YOUR_FIRST_CONNECTION_DELEGATION
+key_rtc_conn,data,string,THE_KEY_THAT_DELEGATION_WAS_DECIDED_FOR
+spk_volume,data,string,70

@@ -1,0 +1,37 @@
+# RTC audio settings for this component. No board settings.
+# Load before application defaults. Overrides must satisfy config.cmake.
+CONFIG_ONESAY_RTC_ENABLED=y
+CONFIG_ESP_CAPTURE_ENABLE_AUDIO=y
+CONFIG_ESP_CAPTURE_ENABLE_VIDEO=n
+CONFIG_ESP_VIDEO_ENABLE_DVP_VIDEO_DEVICE=n
+CONFIG_CAM_CTRL_SPI_ENABLE=n
+CONFIG_MEDIA_LIB_CRYPT_ENABLE=y
+CONFIG_MEDIA_LIB_SOCKET_ENABLE=y
+CONFIG_MEDIA_LIB_TLS_ENABLE=y
+CONFIG_MEDIA_LIB_NETIF_ENABLE=y
+CONFIG_MBEDTLS_HAVE_TIME=y
+CONFIG_MBEDTLS_HAVE_TIME_DATE=y
+CONFIG_MBEDTLS_SSL_PROTO_TLS1_2=y
+CONFIG_MBEDTLS_SSL_PROTO_TLS1_3=n
+CONFIG_ESP_TLS_CLIENT_SESSION_TICKETS=n
+CONFIG_MBEDTLS_SSL_PROTO_DTLS=y
+CONFIG_MBEDTLS_SSL_DTLS_SRTP=y
+CONFIG_MBEDTLS_X509_CREATE_C=y
+CONFIG_MBEDTLS_X509_CRT_PARSE_C=y
+# Server certificates are always verified. ESP_TLS_SKIP_SERVER_CERT_VERIFY depends on ESP_TLS_INSECURE, so with this off it is off
+# too and is not listed: kconfgen reports a value set for it as having no effect. LiveKit's own examples set neither.
+CONFIG_ESP_TLS_INSECURE=n
+# The LiveKit WebSocket upgrade request is 1099 bytes on a BOX-3 (its Authorization: Bearer header carries the token; the
+# URL query has none), over tcp_transport's 1024 default.
+CONFIG_WS_BUFFER_SIZE=2048
+# LiveKit client-sdk-esp32 v0.3.11 examples/minimal/sdkconfig.defaults, as shipped.
+CONFIG_ESP_WS_CLIENT_ENABLE_DYNAMIC_BUFFER=y
+CONFIG_ESP_WS_CLIENT_SEPARATE_TX_LOCK=y
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+CONFIG_FREERTOS_TIMER_TASK_STACK_DEPTH=4096
+# PSRAM allocation, as the example: inert on a board without PSRAM (each depends on SPIRAM_USE_MALLOC or
+# SPIRAM_USE_CAPS_ALLOC). The PSRAM geometry itself stays in board files.
+CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
+CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=256
+CONFIG_SPIRAM_MALLOC_RESERVE_INTERNAL=8192
+CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y

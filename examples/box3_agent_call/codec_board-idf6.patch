@@ -1,0 +1,47 @@
+codec_board 1.0.2 on ESP-IDF 6.0.2: one build fix, for the reference examples
+
+ESP-IDF 6.0 moved the I2S, GPIO, SDMMC and SPI drivers out of the `driver` component. codec_board 1.0.2 includes driver/i2s_*.h,
+driver/gpio.h, driver/sdmmc_*.h and driver/spi_common.h but does not require those components, so its build stops with
+"driver/i2s_std.h: No such file or directory". Apply this patch to a local copy of codec_board 1.0.2 (for example
+components/codec_board in your project, then add codec_board to your main component's PRIV_REQUIRES):
+
+    patch -p1 -d components/codec_board < codec_board-idf6.patch
+
+For use with Espressif Systems products only. The patched file is part of codec_board, published under the
+following license, which applies to this patch:
+
+    Espressif Modified MIT License
+
+    Copyright (c) 2025 Espressif Systems (Shanghai) CO., LTD
+
+    Permission is hereby granted for use EXCLUSIVELY with Espressif Systems products.
+    This includes the right to use, copy, modify, merge, publish, distribute, and sublicense
+    the Software, subject to the following conditions:
+
+    1. This Software MUST BE USED IN CONJUNCTION WITH ESPRESSIF SYSTEMS PRODUCTS.
+    2. The above copyright notice and this permission notice shall be included in all copies
+       or substantial portions of the Software.
+    3. Redistribution of the Software in source or binary form FOR USE WITH NON-ESPRESSIF PRODUCTS
+       is strictly prohibited.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+    INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+    PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
+    FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+    OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+
+    SPDX-License-Identifier: LicenseRef-Espressif-Modified-MIT
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,5 +1,9 @@
+
+ set(COMPONENT_PRIV_REQUIRE driver esp_codec_dev fatfs esp_lcd)
++# ESP-IDF 6.0 split these drivers out of `driver`; codec_board's sources include their headers.
++if("${IDF_VERSION_MAJOR}" VERSION_GREATER_EQUAL "6")
++list(APPEND COMPONENT_PRIV_REQUIRE esp_driver_i2s esp_driver_gpio esp_driver_sdmmc esp_driver_spi)
++endif()
+
+ if("${IDF_VERSION_MAJOR}.${IDF_VERSION_MINOR}" VERSION_GREATER_EQUAL "5.3")
+ list(APPEND COMPONENT_PRIV_REQUIRE esp_driver_i2c)

@@ -1,0 +1,99 @@
+diff --git a/core/rpc_manager.c b/core/rpc_manager.c
+index 61c22d3..b3cd4fe 100644
+--- a/core/rpc_manager.c
++++ b/core/rpc_manager.c
+@@ -29,13 +29,38 @@ typedef struct {
+     khash_t(handlers) *handlers;
+ } rpc_manager_t;
+
++/// Borrowed state of one synchronous handler call. A result must be sent before
++/// the handler returns; every reply is addressed only to the original caller.
++typedef struct {
++    rpc_manager_t *manager;
++    const char *request_id;
++    const char *caller_identity;
++} rpc_invocation_ctx_t;
++
++static bool send_to_caller(rpc_manager_t *manager, livekit_pb_data_packet_t *packet, const char *caller_identity)
++{
++    char *destination[1] = { (char *)caller_identity };
++    packet->destination_identities_count = 1;
++    packet->destination_identities = destination;
++    bool sent = manager->options.send_packet(packet, manager->options.ctx);
++    packet->destination_identities_count = 0;
++    packet->destination_identities = NULL;
++    return sent;
++}
++
+ static bool on_result(const livekit_rpc_result_t* result, void* ctx)
+ {
+     if (result == NULL || ctx == NULL) {
+         ESP_LOGE(TAG, "Send result missing required arguments");
+         return false;
+     }
+-    rpc_manager_t *manager = (rpc_manager_t *)ctx;
++    const rpc_invocation_ctx_t *call = (const rpc_invocation_ctx_t *)ctx;
++    rpc_manager_t *manager = call->manager;
++    const char *caller_identity = call->caller_identity;
++    if (result->id == NULL || strcmp(result->id, call->request_id) != 0) {
++        ESP_LOGE(TAG, "Result does not match the invocation");
++        return false;
++    }
+     if (result->payload != NULL && strlen(result->payload) >= LIVEKIT_RPC_MAX_PAYLOAD_BYTES) {
+         ESP_LOGE(TAG, "Payload too large");
+         return false;
+@@ -62,7 +87,7 @@ static bool on_result(const livekit_rpc_result_t* result, void* ctx)
+         res_packet.value.rpc_response.value.error.code = result->code;
+         res_packet.value.rpc_response.value.error.data = result->error_message;
+     }
+-    if (!manager->options.send_packet(&res_packet, manager->options.ctx)) {
++    if (!send_to_caller(manager, &res_packet, caller_identity)) {
+         return false;
+     }
+     return true;
+@@ -83,7 +108,7 @@ static rpc_manager_err_t handle_request_packet(rpc_manager_t *manager, const liv
+             request->id,
+             sizeof(ack_packet.value.rpc_ack.request_id));
+
+-    if (!manager->options.send_packet(&ack_packet, manager->options.ctx)) {
++    if (!send_to_caller(manager, &ack_packet, caller_identity)) {
+         return RPC_MANAGER_ERR_SEND_FAILED;
+     }
+
+@@ -102,7 +127,7 @@ static rpc_manager_err_t handle_request_packet(rpc_manager_t *manager, const liv
+                 request->id,
+                 sizeof(res_packet.value.rpc_response.request_id));
+
+-        if (!manager->options.send_packet(&res_packet, manager->options.ctx)) {
++        if (!send_to_caller(manager, &res_packet, caller_identity)) {
+             return RPC_MANAGER_ERR_SEND_FAILED;
+         }
+         return RPC_MANAGER_ERR_NONE;
+@@ -124,20 +149,25 @@ static rpc_manager_err_t handle_request_packet(rpc_manager_t *manager, const liv
+                 request->id,
+                 sizeof(res_packet.value.rpc_response.request_id));
+
+-        if (!manager->options.send_packet(&res_packet, manager->options.ctx)) {
++        if (!send_to_caller(manager, &res_packet, caller_identity)) {
+             return RPC_MANAGER_ERR_SEND_FAILED;
+         }
+         return RPC_MANAGER_ERR_NONE;
+     }
+     livekit_rpc_handler_t handler = kh_value(manager->handlers, key);
+
++    rpc_invocation_ctx_t invocation_ctx = {
++        .manager = manager,
++        .request_id = request->id,
++        .caller_identity = caller_identity
++    };
+     livekit_rpc_invocation_t invocation = {
+         .id = (char *)request->id,
+         .method = request->method,
+         .caller_identity = (char *)caller_identity,
+         .payload = request->payload,
+         .send_result = on_result,
+-        .ctx = manager
++        .ctx = &invocation_ctx
+     };
+
+     // TODO: Pass through context

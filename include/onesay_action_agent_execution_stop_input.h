@@ -1,0 +1,7 @@
+/* Generated from canonical Action specs b442540b23c2af9877d21bd0a993e9be041fc7970c6f92ea9703a0402a15fbd7. DO NOT EDIT. */
+#ifndef ONESAY_ACTION_AGENT_EXECUTION_STOP_INPUT_H
+#define ONESAY_ACTION_AGENT_EXECUTION_STOP_INPUT_H
+#include "onesay_application_session_contract.h"
+/* This Action input has one native owner. Constructing it confers no authority. */
+typedef struct { char room_id[32]; char agent_execution_id[33]; } onesay_action_agent_execution_stop_input_t;
+#endif
