@@ -2,7 +2,7 @@
 #ifndef ONESAY_ESP32_CONTRACT_H
 #define ONESAY_ESP32_CONTRACT_H
 #define ONESAY_ESP32_COMPONENT_NAME "onesay-esp32"
-#define ONESAY_ESP32_COMPONENT_VERSION "0.1.11"
+#define ONESAY_ESP32_COMPONENT_VERSION "0.1.12"
 #define ONESAY_PLATFORM_CONTROL_API_PRODUCTION "https://api.onesay.com/v1"
 #define ONESAY_PLATFORM_REALTIME_PRODUCTION "wss://realtime.onesay.com/v1"
 #include "sdkconfig.h"

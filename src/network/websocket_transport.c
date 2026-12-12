@@ -410,7 +410,7 @@ static onesay_err_t connect_transport(
     if (context == NULL || !context->configured ||
         realtime_url == NULL || subprotocol == NULL ||
         (strcmp(realtime_url, ONESAY_PLATFORM_REALTIME_CUSTOM) != 0 &&
-            strcmp(realtime_url, ONESAY_PLATFORM_REALTIME_PRODUCTION) != 0) ||
+            strcmp(realtime_url, ONESAY_ACTIVE_REALTIME_PRODUCTION) != 0) ||
         strcmp(subprotocol, ONESAY_ESP32_REALTIME_SUBPROTOCOL) != 0 || !valid_ticket(ticket, ticket_length)) {
         return ONESAY_ERR_INVALID_ARG;
     }

@@ -42,6 +42,15 @@ credentials.
   `sdkconfig.rtc.defaults` before your project defaults. Your overrides must keep
   those security settings. RTC sources are left out of a Task-only build.
 
+## Region selection
+
+For `ONESAY_ENVIRONMENT_PRODUCTION`, choose the compiled region in Kconfig under `OneSay -> OneSay Production region` (`choice ONESAY_PRODUCTION_REGION`):
+
+- `CONFIG_ONESAY_REGION_PRIMARY` (default): `ONESAY_REGION_PRODUCTION_PRIMARY_CONTROL_API` / `ONESAY_REGION_PRODUCTION_PRIMARY_REALTIME` (`https://api.onesay.com/v1` and `wss://realtime.onesay.com/v1`).
+- `CONFIG_ONESAY_REGION_CELL2`: `ONESAY_REGION_PRODUCTION_CELL2_CONTROL_API` / `ONESAY_REGION_PRODUCTION_CELL2_REALTIME` (`https://api.onesay.cloud/v1` and `wss://realtime.onesay.cloud/v1`).
+
+Active endpoint macros come from `onesay_esp32_regions.h` via `onesay_esp32_endpoints.h`; unselected region strings are not compiled into firmware binaries, and defining multiple region symbols simultaneously fails compilation. RTC media sessions connect to the `server_url` returned by admission.
+
 ## Capability report
 
 Before the Task or RTC opens audio, the application publishes the Device capability report with

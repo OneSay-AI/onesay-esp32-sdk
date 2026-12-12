@@ -2,16 +2,26 @@
 
 [English](CHANGELOG.md) | [简体中文](CHANGELOG.zh-CN.md)
 
-## Unreleased
+## 0.1.12 (preview)
 
 ### Breaking changes
 
 - **Zero-initialized configuration uses Production (`ONESAY_ENVIRONMENT_PRODUCTION = 0`).** `ONESAY_ENVIRONMENT_PRODUCTION` moves to `0` and `ONESAY_ENVIRONMENT_CUSTOM` moves to `1`, so an `onesay_client_config_t` initialized with `{0}` or `memset` targets OneSay Production using the SDK's built-in addresses. Firmware that relied on a zero value for a custom node must select `ONESAY_ENVIRONMENT_CUSTOM` explicitly.
 
+### Added
+
+- **Build-time Production region selection via Kconfig (`ONESAY_PRODUCTION_REGION`).** Added generated `include/onesay_esp32_regions.h` and `include/onesay_esp32_endpoints.h` with Kconfig choice `CONFIG_ONESAY_REGION_PRIMARY` (default: `https://api.onesay.com/v1` and `wss://realtime.onesay.com/v1`) and `CONFIG_ONESAY_REGION_CELL2` (`https://api.onesay.cloud/v1` and `wss://realtime.onesay.cloud/v1`). Unselected region strings are excluded from compiled firmware `.rodata`.
+- **Generated contract table additions (Contract Protocol 5 preserved).** Added published Agent Profile grants and error codes (`agent.profile.read`, `agent.profile.update`, `agent_profile_version_stale`, `agent_profile_invalid`, `agent_profile_binding_requires_republish`) and RFC 8628 hardware pairing error codes (`device_already_claimed`, `pairing_code_invalid`, `pairing_session_expired`) to `onesay_control_contract.h`, while keeping `ONESAY_SPEC_SHA256` at Contract Protocol 5 (`b442540b23c2af9877d21bd0a993e9be041fc7970c6f92ea9703a0402a15fbd7`).
+
 ### Changed
 
 - **Production projects build out of the box with no custom URLs.** The release Kconfig introduces `CONFIG_ONESAY_CUSTOM_ENVIRONMENT`, which defaults to `y` only once `CONFIG_ONESAY_CUSTOM_CONTROL_API_URL` or `CONFIG_ONESAY_CUSTOM_REALTIME_URL` is changed from its `custom.invalid` default (and `n` otherwise). `CONFIG_ONESAY_CUSTOM_ENDPOINTS_CHECK` now depends on `CONFIG_ONESAY_CUSTOM_ENVIRONMENT`, so Production-only builds succeed without disabling the check while custom-node builds still validate both URLs at build time.
 - **Board example `nvs.example.csv` and release READMEs default to Production.** The exported `box3_agent_call` `nvs.example.csv` template omits `environment,data,string,0` so flashed boards connect to Production by default; set the NVS `environment` key to `0` and configure both custom URLs in `sdkconfig.defaults` before `idf.py set-target` to target another regional node.
+- **Device-initiated calls name the Agent profile `call`.** The examples' documents (`agent_call`, `box3_agent_call` and the Quickstart) set `device_agent_profile` and the NVS key `agent_prof` to `call`: the Environment's realtime AI Agent and the one Agent profile OneSay offers. The service refuses any other profile with 404 `resource_not_found` (`details.resource` is `agent_profile`) before it creates anything, and `control->last_error.code` keeps the code.
+
+### Fixed
+
+- **Consent digest and transition parser alignment.** `onesay_consent_parse_digest_input` enforces `server_bound` only on Actions that declare it, and Consent snapshot transition validation skips local-clock expiry checks when no server timestamp is supplied.
 
 ## 0.1.11 (preview)
 

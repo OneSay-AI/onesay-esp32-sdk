@@ -169,7 +169,8 @@ onesay_err_t onesay_esp32_rtc_connect_audio(onesay_esp32_rtc_t *session,
  * NEW idempotency key; the service continues this Device's one unfinished call. A new key is also correct after a retryable
  * 5xx (D13). A refusal keeps the service's code in control->last_error.code: delegation_required (no current standing
  * Delegation), delegation_revoked, grant_missing, resource_not_found (404: input->source_id is not this Device's own active
- * microphone), capability_not_enabled (403: device-initiated calls are not switched on for the Device's Environment; they are off
+ * microphone, or input->agent_profile is not an Agent profile the service offers; the one profile is "call", the Environment's
+ * realtime Agent), capability_not_enabled (403: device-initiated calls are not switched on for the Device's Environment; they are off
  * by default), budget_exceeded (429: the owner's balance cannot cover the start; with the service update that adds the balance
  * check), and capability_authority_unavailable (503, retryable: call again later with a new key). Every other refusal (for example
  * 409 consent_request_mismatch) is final as well. On success *output is PREPARED and owns the admitted publication; join it

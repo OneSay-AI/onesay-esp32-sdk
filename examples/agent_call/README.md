@@ -11,7 +11,8 @@ network access, and an authorized OneSay environment.
 
 ## Device-initiated calls
 
-Set `device_agent_profile` (the BOX-3 reference example reads this from the NVS key `agent_prof`). The example calls
+Set `device_agent_profile` to `call`, the Environment's realtime AI Agent (the BOX-3 reference example reads this from
+the NVS key `agent_prof`). The example calls
 `onesay_esp32_device_agent_call_start` under the owner's standing Delegation and joins with
 `onesay_esp32_device_agent_call_connect_audio`. The owner creates and revokes the standing Delegation with their own
 Consent; the device never authorizes actions itself. Device-initiated calls must be enabled for your Environment;
@@ -114,9 +115,9 @@ In a terminal where ESP-IDF 6.0.2's environment is active, run:
 
 ```bash
 cd ~
-[ -d onesay-esp32-sdk ] || git clone --branch v0.1.11 https://github.com/OneSay-AI/onesay-esp32-sdk.git
+[ -d onesay-esp32-sdk ] || git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git
 [ -d ~/my_app ] || cp -r onesay-esp32-sdk/examples/agent_call ~/my_app
-[ -d ~/my_app/components/onesay ] || git clone --branch v0.1.11 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_app/components/onesay
+[ -d ~/my_app/components/onesay ] || git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_app/components/onesay
 cd ~/my_app
 python -m pip install idf-component-manager==3.1.2
 ```

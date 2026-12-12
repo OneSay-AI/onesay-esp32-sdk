@@ -4,7 +4,7 @@
 
 完整字段说明请见[英文README](README.md)。
 
-本ESP-IDF应用使ESP32设备成为AI Agent语音对话的麦克风和扬声器。设备在所有者创建的长期委托下自己发起Agent通话：设置`device_agent_profile`（BOX-3参考示例从NVS键`agent_prof`读取）后，示例调用`onesay_esp32_device_agent_call_start`（若房间准备中或遇到可重试5xx，按`retry_after_ms`或100 ms起始指数退避至最长5 s并加0–100 ms随机抖动，最多9次）并通过`onesay_esp32_device_agent_call_connect_audio`加入房间，发送回声消除后的麦克风音频并播放Agent语音。需要所属环境已开启设备发起通话能力。
+本ESP-IDF应用使ESP32设备成为AI Agent语音对话的麦克风和扬声器。设备在所有者创建的长期委托下自己发起Agent通话：把`device_agent_profile`设为`call`（即所在环境的实时AI Agent；BOX-3参考示例从NVS键`agent_prof`读取）后，示例调用`onesay_esp32_device_agent_call_start`（若房间准备中或遇到可重试5xx，按`retry_after_ms`或100 ms起始指数退避至最长5 s并加0–100 ms随机抖动，最多9次）并通过`onesay_esp32_device_agent_call_connect_audio`加入房间，发送回声消除后的麦克风音频并播放Agent语音。需要所属环境已开启设备发起通话能力。
 
 未设置`device_agent_profile`时，示例使用`onesay_esp32_rtc_prepare`与`onesay_esp32_rtc_connect_audio`建立通用RTC音频连接，并按加入令牌权限发布麦克风。
 
@@ -28,9 +28,9 @@
 
 ```bash
 cd ~
-[ -d onesay-esp32-sdk ] || git clone --branch v0.1.11 https://github.com/OneSay-AI/onesay-esp32-sdk.git
+[ -d onesay-esp32-sdk ] || git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git
 [ -d ~/my_app ] || cp -r onesay-esp32-sdk/examples/agent_call ~/my_app
-[ -d ~/my_app/components/onesay ] || git clone --branch v0.1.11 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_app/components/onesay
+[ -d ~/my_app/components/onesay ] || git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_app/components/onesay
 cd ~/my_app
 python -m pip install idf-component-manager==3.1.2
 idf.py set-target esp32s3

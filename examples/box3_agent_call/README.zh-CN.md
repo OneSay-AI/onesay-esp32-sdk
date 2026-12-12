@@ -39,7 +39,7 @@ NVS键（`onesay_board`命名空间）：
 | `dev_secret`（二进制） | 十六进制设备密钥，用于换取短期Bearer，并在`standing`模式下上报设备能力（有效300秒，240秒内复用） |
 | `dev_id`、`prj_id`、`penv_id`、`app_id` | 设备、项目、环境与应用ID |
 | `src_id` | 麦克风音频源ID |
-| `agent_prof`（可选） | 在长期委托下由设备发起通话的Agent配置名（如`assistant`）。设置后无需`room_id`、`rtc_app_sess`、`rtc_conn_dlg`和`key_rtc_conn` |
+| `agent_prof`（可选） | 在长期委托下由设备发起通话的Agent预设：`call`，即设备所在环境的实时AI Agent（OneSay目前提供的唯一预设）。设置后无需`room_id`、`rtc_app_sess`、`rtc_conn_dlg`和`key_rtc_conn` |
 | `room_id`、`rtc_app_sess`、`rtc_conn_dlg`、`key_rtc_conn` | 房间、AppSession、RTC连接委托与用户同意幂等键（至少8字符）；仅在未设置`agent_prof`时使用 |
 | `environment`（可选） | `0`表示`ONESAY_ENVIRONMENT_CUSTOM`（按字符`'0'`映射，需在`idf.py set-target`前在`sdkconfig.defaults`中配置两个地址）；省略或其他值均使用生产环境（`ONESAY_ENVIRONMENT_PRODUCTION`） |
 | `spk_volume`（可选） | `0`到`100`（默认`70`） |
@@ -61,9 +61,9 @@ NVS键（`onesay_board`命名空间）：
 
 ```bash
 cd ~
-[ -d onesay-esp32-sdk ] || git clone --branch v0.1.11 https://github.com/OneSay-AI/onesay-esp32-sdk.git
+[ -d onesay-esp32-sdk ] || git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git
 [ -d ~/my_call ] || cp -r onesay-esp32-sdk/examples/box3_agent_call ~/my_call
-[ -d ~/my_call/components/onesay ] || git clone --branch v0.1.11 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_call/components/onesay
+[ -d ~/my_call/components/onesay ] || git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_call/components/onesay
 cd ~/my_call
 python -m pip install idf-component-manager==3.1.2
 python setup_codec_board.py

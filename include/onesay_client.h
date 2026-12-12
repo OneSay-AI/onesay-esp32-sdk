@@ -6,6 +6,7 @@
 #include <stdint.h>
 
 #include "onesay_esp32_contract.h"
+#include "onesay_esp32_endpoints.h"
 #include "onesay_spec_meta.h"
 #include "onesay_control_contract.h"
 

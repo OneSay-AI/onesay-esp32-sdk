@@ -31,6 +31,27 @@ config ONESAY_WEBSOCKET_TASK_STACK_SIZE
         Raise it only with a measured
         high-water mark; it is internal RAM.
 
+choice ONESAY_PRODUCTION_REGION
+    prompt "OneSay Production region"
+    default ONESAY_REGION_PRIMARY
+    help
+        Selects the compiled Production endpoint pair from
+        onesay_esp32_regions.h for ONESAY_ENVIRONMENT_PRODUCTION. Only the
+        selected region's endpoint strings are compiled into the firmware.
+
+config ONESAY_REGION_PRIMARY
+    bool "primary (default)"
+    help
+        Default OneSay Production region (api.onesay.com / realtime.onesay.com).
+
+config ONESAY_REGION_CELL2
+    bool "cell2"
+    help
+        Independent OneSay Production region cell2 (api.onesay.cloud /
+        realtime.onesay.cloud).
+
+endchoice
+
 config ONESAY_CUSTOM_ENVIRONMENT
     bool "Firmware can select ONESAY_ENVIRONMENT_CUSTOM"
     default y if ONESAY_CUSTOM_CONTROL_API_URL != "https://custom.invalid/v1" || ONESAY_CUSTOM_REALTIME_URL != "wss://custom.invalid/v1"

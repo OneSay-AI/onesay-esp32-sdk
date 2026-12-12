@@ -7,7 +7,7 @@ Turn an ESP32-S3-BOX-3 into the microphone and speaker of a OneSay AI Agent usin
 ## How it works
 
 1. As the account owner, you create a **Device** (with its microphone **Source**) and grant it a one-time **standing Delegation**.
-2. The board calls `onesay_esp32_device_agent_call_start` with your Agent profile (`agent_prof` in NVS) and joins its dedicated Room via `onesay_esp32_device_agent_call_connect_audio`.
+2. The board calls `onesay_esp32_device_agent_call_start` with the Agent profile `call` (`agent_prof` in NVS) and joins its dedicated Room via `onesay_esp32_device_agent_call_connect_audio`.
 3. OneSay dispatches the AI Agent into that Room. LiveKit subscribes the Agent's audio automatically under the join token's grants, the board plays a ready chime, and two-way voice begins.
 
 ## Prerequisites
@@ -36,10 +36,10 @@ In the OneSay Console or through the [OneSay API](https://developers.onesay.com/
 In an active ESP-IDF 6.0.2 terminal, copy the reference example to a new directory outside this repository and install the SDK component:
 
 ```bash
-git clone --branch v0.1.11 https://github.com/OneSay-AI/onesay-esp32-sdk.git
+git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git
 cd onesay-esp32-sdk
 cp -r examples/box3_agent_call ~/my_call
-git clone --branch v0.1.11 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_call/components/onesay
+git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_call/components/onesay
 cd ~/my_call
 python -m pip install idf-component-manager==3.1.2
 python setup_codec_board.py
@@ -61,10 +61,10 @@ Do not change them later with `idf.py menuconfig` — modifying `sdkconfig` re-s
 The example reads credentials, Wi-Fi settings, and the Agent profile from the `onesay_board` NVS namespace. Copy `nvs.example.csv` to `nvs.csv` (never commit `nvs.csv` — it holds secrets in plain text), fill in your Wi-Fi credentials, hex-encoded `dev_secret`, IDs (`dev_id`, `prj_id`, `penv_id`, `app_id`, `src_id`), and add your Agent profile row:
 
 ```csv
-agent_prof,data,string,assistant
+agent_prof,data,string,call
 ```
 
-Replace `assistant` with your Application's Agent profile. When `agent_prof` is set, `room_id`, `rtc_app_sess`, `rtc_conn_dlg`, and `key_rtc_conn` are not required.
+`call` is the Agent profile of your Environment's realtime AI Agent, the one profile OneSay offers; another value is refused with `resource_not_found`. When `agent_prof` is set, `room_id`, `rtc_app_sess`, `rtc_conn_dlg`, and `key_rtc_conn` are not required.
 
 Generate and flash the NVS partition:
 
@@ -115,8 +115,8 @@ It reports step statuses, end reason, `first_audible_ms`, render counters, barge
 | --- | --- |
 | Refuses to start before networking | Incomplete configuration or missing NVS keys — check `ONESAY_BOARD_CONFIG {json}` (`missing_keys`) |
 | Wi-Fi fails after 30 s | Read `ONESAY_BOARD_WIFI_FAIL {json}` (`hint`, `reasons`, `rssi`) — see [`examples/box3_agent_call/README.md`](../examples/box3_agent_call/README.md) |
-| Refused at start with `server_error` | Check standing Delegation, capability freshness, or project allowance via the code in `server_error` |
-| Connected but no Agent audio | Verify standing Delegation and Agent profile (`agent_prof`), and check `spk_volume` |
+| Refused at start with `server_error` | `resource_not_found`: check the Agent profile (`agent_prof` is `call`) and that the board has an active microphone Source. Other codes: check standing Delegation, capability freshness, or project allowance via the code in `server_error` |
+| Connected but no Agent audio | Verify standing Delegation, and check `spk_volume` |
 | Call ends with `end_reason` | OneSay ended the call (for example `budget_exceeded`, `delegation_revoked`, or `quota_exceeded`); press `BOOT` to start a new call once resolved |
 
 ## Next

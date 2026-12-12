@@ -2,16 +2,26 @@
 
 [English](CHANGELOG.md) | [简体中文](CHANGELOG.zh-CN.md)
 
-## 未发布
+## 0.1.12（预览版）
 
 ### 破坏性变更
 
 - **零初始化配置默认使用生产环境（`ONESAY_ENVIRONMENT_PRODUCTION = 0`）**。`ONESAY_ENVIRONMENT_PRODUCTION`改为`0`，`ONESAY_ENVIRONMENT_CUSTOM`改为`1`，因此用`{0}`或`memset`初始化的`onesay_client_config_t`会直接使用SDK内置地址连接OneSay生产环境。之前依赖零值连接自定义节点的固件需要显式选择`ONESAY_ENVIRONMENT_CUSTOM`。
 
+### 新增
+
+- **通过Kconfig在编译期选择生产环境区域（`ONESAY_PRODUCTION_REGION`）**。新增生成头文件`include/onesay_esp32_regions.h`与`include/onesay_esp32_endpoints.h`，支持在Kconfig中选择`CONFIG_ONESAY_REGION_PRIMARY`（默认：`https://api.onesay.com/v1`与`wss://realtime.onesay.com/v1`）或`CONFIG_ONESAY_REGION_CELL2`（`https://api.onesay.cloud/v1`与`wss://realtime.onesay.cloud/v1`），未选中的区域主机字符串不会编入固件`.rodata`。
+- **生成的契约表补充公开错误码与授权（保持接口协议5）**。`onesay_control_contract.h`新增已发布的Agent预设授权与错误码（`agent.profile.read`、`agent.profile.update`、`agent_profile_version_stale`、`agent_profile_invalid`、`agent_profile_binding_requires_republish`）及RFC 8628硬件配对错误码（`device_already_claimed`、`pairing_code_invalid`、`pairing_session_expired`），`ONESAY_SPEC_SHA256`仍保持接口协议5（`b442540b23c2af9877d21bd0a993e9be041fc7970c6f92ea9703a0402a15fbd7`）。
+
 ### 变更
 
 - **生产环境项目开箱即可构建，无需填写自定义地址**。发布版Kconfig新增`CONFIG_ONESAY_CUSTOM_ENVIRONMENT`，仅当`CONFIG_ONESAY_CUSTOM_CONTROL_API_URL`或`CONFIG_ONESAY_CUSTOM_REALTIME_URL`被修改为非`custom.invalid`默认值时才默认开启（否则为关闭）。`CONFIG_ONESAY_CUSTOM_ENDPOINTS_CHECK`现依赖于`CONFIG_ONESAY_CUSTOM_ENVIRONMENT`，因此仅使用生产环境的项目无需手动关闭该检查即可直接构建，而使用其他地域节点的项目仍会在构建时校验两个地址。
 - **开发板示例的`nvs.example.csv`与发布README默认面向生产环境**。导出的`box3_agent_call`的`nvs.example.csv`不再写入`environment,data,string,0`，烧录后默认连接生产环境；连接其他地域的节点时，在NVS中写入`environment`键为`0`并在`idf.py set-target`之前于`sdkconfig.defaults`配置两个自定义地址即可。
+- **设备发起的通话使用Agent预设`call`**。示例文档（`agent_call`、`box3_agent_call`和快速入门）把`device_agent_profile`和NVS键`agent_prof`设为`call`，即所在环境的实时AI Agent，也是OneSay提供的唯一Agent预设。对于其他预设，服务会在创建任何内容之前拒绝，返回404 `resource_not_found`（`details.resource`为`agent_profile`），`control->last_error.code`保存这个代码。
+
+### 修复
+
+- **对齐同意摘要与状态迁移解析逻辑**。`onesay_consent_parse_digest_input`仅对声明了`server_bound`的操作强制校验该字段；未提供服务端时间戳时，同意快照迁移校验跳过本地时钟过期拦截。
 
 ## 0.1.11（预览版）
 

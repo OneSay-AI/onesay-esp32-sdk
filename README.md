@@ -43,14 +43,14 @@ This SDK is a protocol and connectivity component with no I2S, GPIO, DMA, codec,
   ```
 
   Certificate verification cannot be disabled (`CONFIG_ESP_TLS_INSECURE` and `CONFIG_ESP_TLS_SKIP_SERVER_CERT_VERIFY` fail the build). After editing `sdkconfig.defaults`, run `idf.py fullclean` or remove `sdkconfig` so changes take effect.
-- **OneSay account and project.** Built-in Production endpoints (`ONESAY_ENVIRONMENT_PRODUCTION`) are used by default with no URL configuration. To connect to another regional node, set `CONFIG_ONESAY_CUSTOM_CONTROL_API_URL` (`https://...`) and `CONFIG_ONESAY_CUSTOM_REALTIME_URL` (`wss://...`) in `sdkconfig.defaults` before `idf.py set-target` and select `ONESAY_ENVIRONMENT_CUSTOM`.
+- **OneSay account and project.** Built-in Production endpoints (`ONESAY_ENVIRONMENT_PRODUCTION`) are used by default with no URL configuration (`CONFIG_ONESAY_REGION_PRIMARY`). Select `CONFIG_ONESAY_REGION_CELL2=y` under Kconfig (`OneSay -> OneSay Production region`) before `idf.py set-target` to compile the `cell2` endpoints (`https://api.onesay.cloud/v1` and `wss://realtime.onesay.cloud/v1`) from `onesay_esp32_regions.h` without including unselected region hosts. To connect to custom URLs instead, set `CONFIG_ONESAY_CUSTOM_CONTROL_API_URL` (`https://...`) and `CONFIG_ONESAY_CUSTOM_REALTIME_URL` (`wss://...`) in `sdkconfig.defaults` before `idf.py set-target` and select `ONESAY_ENVIRONMENT_CUSTOM`.
 
 ## Installation
 
 Clone the component into `components/onesay` inside your ESP-IDF project (dependencies are resolved by the ESP-IDF Component Manager at build time):
 
 ```bash
-git clone --branch v0.1.11 https://github.com/OneSay-AI/onesay-esp32-sdk.git components/onesay
+git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git components/onesay
 ```
 
 This SDK is distributed via GitHub rather than the ESP Component Registry.
@@ -60,10 +60,10 @@ This SDK is distributed via GitHub rather than the ESP Component Registry.
 Each directory under `examples/` is a standalone project template. Copy an example into a new directory, add the SDK at `components/onesay`, and build for Production:
 
 ```bash
-git clone --branch v0.1.11 https://github.com/OneSay-AI/onesay-esp32-sdk.git
+git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git
 cd onesay-esp32-sdk
 cp -r examples/voice_button ~/my_voice
-git clone --branch v0.1.11 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_voice/components/onesay
+git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_voice/components/onesay
 cd ~/my_voice
 python -m pip install idf-component-manager==3.1.2
 idf.py set-target esp32s3

@@ -154,7 +154,7 @@ typedef struct {
     onesay_agent_call_renew_connection_fn renew_rtc_connection; /* optional; without it a 202 ends the call */
     void *renew_context;
     /* Non-empty makes this a device-initiated call under the owner's standing Delegation (the
-     * Agent profile, ^[a-z][a-z0-9._-]{0,63}$). The Device starts it with one startDeviceAgentCall for rtc_control's own Device and
+     * Agent profile: "call", the Environment's realtime Agent; the service refuses another profile with resource_not_found). The Device starts it with one startDeviceAgentCall for rtc_control's own Device and
      * Environment and source_id, joins with the answer's material and publishes on the answer's publication; the service
      * dispatches the Agent and LiveKit subscribes its output, so rtc_connection and renew_rtc_connection stay
      * empty. next_idempotency_key must return a new key for every

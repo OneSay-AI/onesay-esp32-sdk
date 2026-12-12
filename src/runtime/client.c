@@ -133,7 +133,7 @@ static bool valid_config(const onesay_client_config_t *config) {
 static const char *realtime_url(onesay_environment_t environment) {
     return environment == ONESAY_ENVIRONMENT_CUSTOM
         ? ONESAY_PLATFORM_REALTIME_CUSTOM
-        : ONESAY_PLATFORM_REALTIME_PRODUCTION;
+        : ONESAY_ACTIVE_REALTIME_PRODUCTION;
 }
 
 static onesay_err_t enqueue_event(onesay_client_t *client, const onesay_event_t *event) {

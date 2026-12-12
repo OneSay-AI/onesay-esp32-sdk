@@ -73,7 +73,7 @@ onesay_err_t onesay_control_decode_connection(const char *message, size_t length
     if (output == NULL) return ONESAY_ERR_INVALID_ARG;
     onesay_json_secure_zero(output, sizeof(*output));
     if (environment != ONESAY_ENVIRONMENT_CUSTOM && environment != ONESAY_ENVIRONMENT_PRODUCTION) return ONESAY_ERR_INVALID_ARG;
-    prefix = environment == ONESAY_ENVIRONMENT_CUSTOM ? ONESAY_PLATFORM_REALTIME_CUSTOM "?ticket=" : ONESAY_PLATFORM_REALTIME_PRODUCTION "?ticket=";
+    prefix = environment == ONESAY_ENVIRONMENT_CUSTOM ? ONESAY_PLATFORM_REALTIME_CUSTOM "?ticket=" : ONESAY_ACTIVE_REALTIME_PRODUCTION "?ticket=";
     prefix_length = strlen(prefix);
     data = response_data(message, length, &document, tokens);
     valid = data >= 0 && onesay_json_object_has_only_fields(&document, data, fields, 4U) &&

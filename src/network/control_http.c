@@ -190,7 +190,7 @@ static onesay_err_t execute_once(onesay_esp32_control_context_t *context,
     const char *server_code = NULL;
     esp_http_client_handle_t client = NULL;
     onesay_err_t result = ONESAY_ERR_INVALID_ARG;
-    char url[ONESAY_CONTROL_PATH_BYTES + sizeof(ONESAY_PLATFORM_CONTROL_API_PRODUCTION) + sizeof(ONESAY_PLATFORM_CONTROL_API_CUSTOM)] = {0};
+    char url[ONESAY_CONTROL_PATH_BYTES + sizeof(ONESAY_ACTIVE_CONTROL_API_PRODUCTION) + sizeof(ONESAY_PLATFORM_CONTROL_API_CUSTOM)] = {0};
     char resource_path[ONESAY_CONTROL_PATH_BYTES] = {0};
     size_t key_length = 0U;
     int written;
@@ -218,7 +218,7 @@ static onesay_err_t execute_once(onesay_esp32_control_context_t *context,
         delegation_id, delegation_id_length, &selector, sizeof(selector))) goto done;
     if (!onesay_control_prepare_resource_path_pair(operation_id, target, secondary_target, resource_path, sizeof(resource_path))) goto done;
     const char *origin = context->config.environment == ONESAY_ENVIRONMENT_CUSTOM ?
-        ONESAY_PLATFORM_CONTROL_API_CUSTOM : ONESAY_PLATFORM_CONTROL_API_PRODUCTION;
+        ONESAY_PLATFORM_CONTROL_API_CUSTOM : ONESAY_ACTIVE_CONTROL_API_PRODUCTION;
     written = snprintf(url, sizeof(url), "%s%s", origin, resource_path);
     if (written < 0 || (size_t)written >= sizeof(url)) goto done;
     onesay_secure_clear(context->workspace.response, sizeof(context->workspace.response));

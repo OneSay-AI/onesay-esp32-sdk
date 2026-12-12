@@ -39,7 +39,7 @@ NVS keys (`onesay_board` namespace):
 | `dev_secret` (binary) | Provisioned Device secret (hex-encoded), exchanged for a short-lived bearer and used in standing mode to publish the capability report (fresh for 300 s; reused for 240 s) |
 | `dev_id`, `prj_id`, `penv_id`, `app_id` | Device, project, environment, and application IDs |
 | `src_id` | Microphone Source ID |
-| `agent_prof` (optional) | Agent profile for device-initiated calls under a standing Delegation (for example `assistant`). When set, `room_id`, `rtc_app_sess`, `rtc_conn_dlg`, and `key_rtc_conn` are not required |
+| `agent_prof` (optional) | Agent profile for device-initiated calls under a standing Delegation: `call`, the Environment's realtime AI Agent (the one profile OneSay offers). When set, `room_id`, `rtc_app_sess`, `rtc_conn_dlg`, and `key_rtc_conn` are not required |
 | `room_id`, `rtc_app_sess`, `rtc_conn_dlg`, `key_rtc_conn` | Room, AppSession, RTC connection Delegation, and Consent idempotency key (at least 8 characters); used only when `agent_prof` is unset |
 | `environment` (optional) | `0` selects `ONESAY_ENVIRONMENT_CUSTOM` (mapped by character `'0'`; configure both URLs in `sdkconfig.defaults` before `idf.py set-target`); omitted or any other value selects Production (`ONESAY_ENVIRONMENT_PRODUCTION`) |
 | `spk_volume` (optional) | `0` to `100` (default `70`) |
@@ -61,9 +61,9 @@ In an active ESP-IDF 6.0.2 terminal (see Espressif's [Get Started guide for v6.0
 
 ```bash
 cd ~
-[ -d onesay-esp32-sdk ] || git clone --branch v0.1.11 https://github.com/OneSay-AI/onesay-esp32-sdk.git
+[ -d onesay-esp32-sdk ] || git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git
 [ -d ~/my_call ] || cp -r onesay-esp32-sdk/examples/box3_agent_call ~/my_call
-[ -d ~/my_call/components/onesay ] || git clone --branch v0.1.11 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_call/components/onesay
+[ -d ~/my_call/components/onesay ] || git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_call/components/onesay
 cd ~/my_call
 python -m pip install idf-component-manager==3.1.2
 python setup_codec_board.py

@@ -142,10 +142,10 @@ In a terminal where ESP-IDF 6.0.2's environment is active, run:
 
 ```bash
 cd ~
-[ -d onesay-esp32-sdk ] || git clone --branch v0.1.11 https://github.com/OneSay-AI/onesay-esp32-sdk.git
+[ -d onesay-esp32-sdk ] || git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git
 [ -d ~/my_app ] || cp -r onesay-esp32-sdk/examples/rtc_smoke ~/my_app
 cp onesay-esp32-sdk/examples/voice_button/main/voice_button.c onesay-esp32-sdk/examples/voice_button/main/voice_button.h ~/my_app/main/
-[ -d ~/my_app/components/onesay ] || git clone --branch v0.1.11 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_app/components/onesay
+[ -d ~/my_app/components/onesay ] || git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_app/components/onesay
 cd ~/my_app
 python -m pip install idf-component-manager==3.1.2
 ```

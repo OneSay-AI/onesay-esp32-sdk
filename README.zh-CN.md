@@ -43,14 +43,14 @@
   ```
 
   证书校验无法关闭（开启`CONFIG_ESP_TLS_INSECURE`或`CONFIG_ESP_TLS_SKIP_SERVER_CERT_VERIFY`会导致构建失败）。修改`sdkconfig.defaults`后，请执行`idf.py fullclean`或删除`sdkconfig`以重新生成配置。
-- **OneSay账号和项目。** 默认使用内置生产环境地址（`ONESAY_ENVIRONMENT_PRODUCTION`），无需配置URL。如需连接其他地域节点，请在运行`idf.py set-target`前于`sdkconfig.defaults`中设置`CONFIG_ONESAY_CUSTOM_CONTROL_API_URL`（`https://...`）和`CONFIG_ONESAY_CUSTOM_REALTIME_URL`（`wss://...`），并选择`ONESAY_ENVIRONMENT_CUSTOM`。
+- **OneSay账号和项目。** 默认使用内置生产环境地址（`ONESAY_ENVIRONMENT_PRODUCTION`，Kconfig默认选中`CONFIG_ONESAY_REGION_PRIMARY`），无需配置URL。如需编译`cell2`区域端点（`https://api.onesay.cloud/v1`与`wss://realtime.onesay.cloud/v1`，来自`onesay_esp32_regions.h`，不会将未选中区域主机编入固件），请在运行`idf.py set-target`前在`sdkconfig.defaults`或menuconfig的`OneSay -> OneSay Production region`中启用`CONFIG_ONESAY_REGION_CELL2=y`。如需连接自定义地址，请在运行`idf.py set-target`前于`sdkconfig.defaults`中设置`CONFIG_ONESAY_CUSTOM_CONTROL_API_URL`（`https://...`）和`CONFIG_ONESAY_CUSTOM_REALTIME_URL`（`wss://...`），并选择`ONESAY_ENVIRONMENT_CUSTOM`。
 
 ## 安装
 
 将本组件克隆到ESP-IDF项目的`components/onesay`目录（依赖项由ESP-IDF组件管理器在构建时自动解析）：
 
 ```bash
-git clone --branch v0.1.11 https://github.com/OneSay-AI/onesay-esp32-sdk.git components/onesay
+git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git components/onesay
 ```
 
 本SDK通过GitHub分发，未发布至ESP Component Registry。
@@ -60,10 +60,10 @@ git clone --branch v0.1.11 https://github.com/OneSay-AI/onesay-esp32-sdk.git com
 `examples/`下的每个目录均为独立工程模板。复制示例到新目录、放入`components/onesay`，即可按生产环境构建：
 
 ```bash
-git clone --branch v0.1.11 https://github.com/OneSay-AI/onesay-esp32-sdk.git
+git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git
 cd onesay-esp32-sdk
 cp -r examples/voice_button ~/my_voice
-git clone --branch v0.1.11 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_voice/components/onesay
+git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_voice/components/onesay
 cd ~/my_voice
 python -m pip install idf-component-manager==3.1.2
 idf.py set-target esp32s3

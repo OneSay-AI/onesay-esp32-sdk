@@ -7,7 +7,7 @@
 ## 工作方式
 
 1. 账号所有者创建**设备**（Device）及其麦克风**音频源**（Source），并一次性授予该设备**长期委托**（Standing Delegation）。
-2. 开发板读取NVS中的Agent配置（`agent_prof`），调用`onesay_esp32_device_agent_call_start`发起通话，再调用`onesay_esp32_device_agent_call_connect_audio`加入专属房间。
+2. 开发板读取NVS中的Agent预设（`agent_prof`，值为`call`），调用`onesay_esp32_device_agent_call_start`发起通话，再调用`onesay_esp32_device_agent_call_connect_audio`加入专属房间。
 3. OneSay将AI Agent派发进入房间。LiveKit按加入令牌权限自动订阅Agent音轨，开发板响起提示音后即可开始双向语音对话。
 
 ## 准备工作
@@ -36,10 +36,10 @@
 在已激活ESP-IDF 6.0.2环境的终端中，将参考示例复制到仓库外的新目录，并安装SDK组件：
 
 ```bash
-git clone --branch v0.1.11 https://github.com/OneSay-AI/onesay-esp32-sdk.git
+git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git
 cd onesay-esp32-sdk
 cp -r examples/box3_agent_call ~/my_call
-git clone --branch v0.1.11 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_call/components/onesay
+git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_call/components/onesay
 cd ~/my_call
 python -m pip install idf-component-manager==3.1.2
 python setup_codec_board.py
@@ -58,13 +58,13 @@ CONFIG_ONESAY_CUSTOM_REALTIME_URL="wss://..."
 
 ## 3. 配置并烧录NVS
 
-示例从NVS命名空间`onesay_board`读取凭据、Wi-Fi配置和Agent配置。复制`nvs.example.csv`为`nvs.csv`（切勿提交`nvs.csv`，其中以明文保存密钥），填入Wi-Fi信息、十六进制`dev_secret`、资源ID（`dev_id`、`prj_id`、`penv_id`、`app_id`、`src_id`），并添加Agent配置行：
+示例从NVS命名空间`onesay_board`读取凭据、Wi-Fi配置和Agent预设。复制`nvs.example.csv`为`nvs.csv`（切勿提交`nvs.csv`，其中以明文保存密钥），填入Wi-Fi信息、十六进制`dev_secret`、资源ID（`dev_id`、`prj_id`、`penv_id`、`app_id`、`src_id`），并添加Agent预设行：
 
 ```csv
-agent_prof,data,string,assistant
+agent_prof,data,string,call
 ```
 
-请将`assistant`替换为你的应用对应的Agent配置名。设置`agent_prof`后，无需填写`room_id`、`rtc_app_sess`、`rtc_conn_dlg`和`key_rtc_conn`。
+`call`是设备所在环境的实时AI Agent的预设，也是OneSay目前提供的唯一预设；其他值会被拒绝，返回`resource_not_found`。设置`agent_prof`后，无需填写`room_id`、`rtc_app_sess`、`rtc_conn_dlg`和`key_rtc_conn`。
 
 生成并烧录NVS分区：
 
@@ -115,8 +115,8 @@ ONESAY_AGENT_CALL {json}
 | --- | --- |
 | 联网前即拒绝启动 | 配置不完整或缺少NVS键——查看`ONESAY_BOARD_CONFIG {json}`中的`missing_keys` |
 | 30秒后Wi-Fi连接失败 | 查看`ONESAY_BOARD_WIFI_FAIL {json}`中的`hint`、`reasons`和`rssi`——详见[`examples/box3_agent_call/README.zh-CN.md`](../examples/box3_agent_call/README.zh-CN.md) |
-| 发起通话时返回`server_error` | 根据`server_error`错误码检查长期委托、设备能力上报或项目额度 |
-| 已连接但听不到Agent声音 | 检查长期委托、Agent配置名（`agent_prof`）及`spk_volume`设置 |
+| 发起通话时返回`server_error` | 错误码为`resource_not_found`时，检查Agent预设（`agent_prof`应为`call`），并确认开发板有处于活动状态的麦克风音频源；其他错误码请根据`server_error`检查长期委托、设备能力上报或项目额度 |
+| 已连接但听不到Agent声音 | 检查长期委托及`spk_volume`设置 |
 | 通话结束并带有`end_reason` | OneSay结束了通话（例如`budget_exceeded`、`delegation_revoked`或`quota_exceeded`）；问题解决后按`BOOT`发起新通话 |
 
 ## 下一步
