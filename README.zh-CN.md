@@ -50,7 +50,7 @@
 将本组件克隆到ESP-IDF项目的`components/onesay`目录（依赖项由ESP-IDF组件管理器在构建时自动解析）：
 
 ```bash
-git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git components/onesay
+git clone --branch v0.1.13 https://github.com/OneSay-AI/onesay-esp32-sdk.git components/onesay
 ```
 
 本SDK通过GitHub分发，未发布至ESP Component Registry。
@@ -60,10 +60,10 @@ git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git com
 `examples/`下的每个目录均为独立工程模板。复制示例到新目录、放入`components/onesay`，即可按生产环境构建：
 
 ```bash
-git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git
+git clone --branch v0.1.13 https://github.com/OneSay-AI/onesay-esp32-sdk.git
 cd onesay-esp32-sdk
 cp -r examples/voice_button ~/my_voice
-git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_voice/components/onesay
+git clone --branch v0.1.13 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_voice/components/onesay
 cd ~/my_voice
 python -m pip install idf-component-manager==3.1.2
 idf.py set-target esp32s3

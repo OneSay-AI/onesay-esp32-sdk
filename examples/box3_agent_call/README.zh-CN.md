@@ -61,9 +61,9 @@ NVS键（`onesay_board`命名空间）：
 
 ```bash
 cd ~
-[ -d onesay-esp32-sdk ] || git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git
+[ -d onesay-esp32-sdk ] || git clone --branch v0.1.13 https://github.com/OneSay-AI/onesay-esp32-sdk.git
 [ -d ~/my_call ] || cp -r onesay-esp32-sdk/examples/box3_agent_call ~/my_call
-[ -d ~/my_call/components/onesay ] || git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_call/components/onesay
+[ -d ~/my_call/components/onesay ] || git clone --branch v0.1.13 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_call/components/onesay
 cd ~/my_call
 python -m pip install idf-component-manager==3.1.2
 python setup_codec_board.py

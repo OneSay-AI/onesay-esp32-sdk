@@ -2,6 +2,23 @@
 
 [English](CHANGELOG.md) | [简体中文](CHANGELOG.zh-CN.md)
 
+## 0.1.13（预览版）
+
+### 新增
+
+- **新增已发布的错误码`sandbox_not_configured`**。在生成的Control契约错误码表中补充`sandbox_not_configured`（HTTP 503、不可重试、`resource`），`ONESAY_SPEC_SHA256`仍保持接口协议5（`b442540b23c2af9877d21bd0a993e9be041fc7970c6f92ea9703a0402a15fbd7`）。
+
+### 变更
+
+- **在语音任务连接上，`quota_exceeded`为`ONESAY_ERR_INVALID_ARG`**。它以前是`ONESAY_ERR_RATE_LIMITED`，这个类别表示应用应等待后重试，但这个错误码不可重试。现在它以`ONESAY_ERR_INVALID_ARG`送达，`retryable`为`false`，`content`中保留原始错误码，与Control调用的报告方式一致。以前按任务事件上的`ONESAY_ERR_RATE_LIMITED`识别配额拒绝的代码，请改为读取`content`。
+
+### 修复
+
+- **任务语音连接接受接口协议5的欢迎消息**。服务发送的`connection.welcome`带有`contract_protocol`（协商后的接口协议），而事件解码器会拒绝这条欢迎消息，听写连接因此在加入房间之前就以`protocol_sequence_conflict`失败。现在解码器在`contract_protocol`等于SDK的接口协议5时接受它，其他取值或成员仍会被拒绝。
+- **可以解码带`content_blocked`的`task.failed`**。该错误码映射为`ONESAY_ERR_PROVIDER`，与它的旧值`provider_invalid_response`一致，事件保留原始错误码；解码器不再拒绝这条事件。
+- **任务的`error`事件无论带哪个服务端错误码都能解码，余额耗尽会如实报告**。解码器以前只认一份手写的错误码列表，带其他错误码的`error`事件都会被拒绝，例如账户无力支付听写任务时的`budget_exceeded`，或同意被拒绝；设备因此以`protocol_sequence_conflict`失败，而不是报告真正的原因。现在解码器按SDK生成的错误码表（`onesay_control_contract.h`）确定每个错误码的类别。余额耗尽（`budget_exceeded`）以`ONESAY_ERR_INVALID_ARG`送达，`retryable`为`false`，并保留原始错误码，与Control调用的报告方式一致，不会归入需要等待后重试的类别；请按`content`识别它。可重试的配额和频率类错误码为`ONESAY_ERR_RATE_LIMITED`，同意和委托的拒绝为`ONESAY_ERR_GRANT`，可重试的503（如`capability_authority_unavailable`）为`ONESAY_ERR_SERVICE_UNAVAILABLE`，无效的请求（如`task_profile_input_unsupported`）为`ONESAY_ERR_INVALID_ARG`。原来已有类别的错误码保持不变，`quota_exceeded`除外（见“变更”）。事件在`content`中保留原始错误码。本版本SDK没有列出的错误码（服务以后的版本可能新增）以`ONESAY_ERR_INVALID_ARG`送达并保留原始错误码，不会再被当作协议错误；只有不是小写下划线格式的错误码才会被拒绝。
+- **`task.failed`和`signal.failed`事件带有错误码的`retryable`**。这两种事件没有`retryable`成员，所以`retryable`以前总是`false`；现在SDK按错误码表设置它，例如`content_blocked`和`no_speech`为`false`，`provider_unavailable`为`true`。
+
 ## 0.1.12（预览版）
 
 ### 破坏性变更

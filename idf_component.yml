@@ -1,4 +1,4 @@
-version: 0.1.12
+version: 0.1.13
 description: OneSay ESP32 SDK, realtime voice for ESP-IDF firmware
 license: Apache-2.0
 dependencies:

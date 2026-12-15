@@ -36,10 +36,10 @@
 在已激活ESP-IDF 6.0.2环境的终端中，将参考示例复制到仓库外的新目录，并安装SDK组件：
 
 ```bash
-git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git
+git clone --branch v0.1.13 https://github.com/OneSay-AI/onesay-esp32-sdk.git
 cd onesay-esp32-sdk
 cp -r examples/box3_agent_call ~/my_call
-git clone --branch v0.1.12 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_call/components/onesay
+git clone --branch v0.1.13 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_call/components/onesay
 cd ~/my_call
 python -m pip install idf-component-manager==3.1.2
 python setup_codec_board.py

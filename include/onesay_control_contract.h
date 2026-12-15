@@ -171,6 +171,7 @@ static inline const onesay_control_error_definition_t *onesay_control_error_find
         {"agent_profile_binding_requires_republish", "resource", 409, false},
         {"visitor_busy", "quota_rate", 429, false},
         {"capacity_busy", "quota_rate", 429, true},
+        {"sandbox_not_configured", "resource", 503, false},
     };
     if (code == NULL) return NULL;
     for (size_t index = 0U; index < sizeof(errors) / sizeof(errors[0]); index++) {

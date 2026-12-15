@@ -122,6 +122,11 @@ typedef struct {
     bool has_signal_checkpoint;
     bool has_task_checkpoint;
     onesay_task_checkpoint_t task_checkpoint;
+    /* An error, task.failed, signal.failed or connection.resume_rejected event: error is the code's class, content holds the exact
+     * server code, and retryable is the event's own member or, for a task.failed or signal.failed, the error registry's. Money
+     * exhaustion (budget_exceeded) and quota_exceeded arrive as ONESAY_ERR_INVALID_ARG with retryable false: tell them by content, as
+     * from a Control call. ONESAY_ERR_RATE_LIMITED is a retryable quota or rate code. A code this SDK version does not list arrives as
+     * ONESAY_ERR_INVALID_ARG. */
     onesay_err_t error;
     bool retryable;
     char resume_token[ONESAY_MAX_RESUME_TOKEN_BYTES];

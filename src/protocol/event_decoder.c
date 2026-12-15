@@ -6,6 +6,7 @@
 
 #include "json.h"
 #include "message_id.h"
+#include "onesay_control_contract.h"
 
 _Static_assert(ONESAY_JSON_TOKEN_LIMIT == ONESAY_ESP32_EVENT_TOKEN_LIMIT, "Event JSON token limit differs");
 _Static_assert(ONESAY_JSON_DEPTH_LIMIT == ONESAY_ESP32_EVENT_DEPTH_LIMIT, "Event JSON depth limit differs");
@@ -82,27 +83,73 @@ static bool valid_trace_id(const char *value, size_t length) {
     return length == 32U && onesay_json_valid_resource_id(value, "trace_");
 }
 
-static onesay_err_t map_error_code(const char *code) {
-    if (strcmp(code, "authentication_required") == 0) return ONESAY_ERR_AUTH;
-    if (strcmp(code, "grant_missing") == 0) return ONESAY_ERR_GRANT;
-    /* The Device's own report state; the event keeps the exact code. */
-    if (strcmp(code, "device_capability_report_missing") == 0) return ONESAY_ERR_CAPABILITY_REPORT_MISSING;
-    if (strcmp(code, "device_capability_report_stale") == 0) return ONESAY_ERR_CAPABILITY_REPORT_STALE;
-    if (strcmp(code, "device_capability_unavailable") == 0) return ONESAY_ERR_CAPABILITY_UNAVAILABLE;
-    if (strcmp(code, "ticket_expired") == 0) return ONESAY_ERR_TICKET_EXPIRED;
-    if (strcmp(code, "resume_state_expired") == 0) return ONESAY_ERR_RESUME_REJECTED;
-    if (strcmp(code, "rate_limited") == 0 || strcmp(code, "provider_rate_limited") == 0 ||
-        strcmp(code, "quota_exceeded") == 0) return ONESAY_ERR_RATE_LIMITED;
-    if (strcmp(code, "client_buffer_overflow") == 0) return ONESAY_ERR_BUFFER_OVERFLOW;
-    if (strcmp(code, "provider_unavailable") == 0 || strcmp(code, "provider_timeout") == 0 ||
-        strcmp(code, "provider_authentication_failed") == 0 || strcmp(code, "provider_invalid_response") == 0 ||
-        strcmp(code, "task_timeout") == 0 || strcmp(code, "no_speech") == 0) return ONESAY_ERR_PROVIDER;
-    if (strcmp(code, "message_invalid") == 0 || strcmp(code, "frame_invalid") == 0 ||
-        strcmp(code, "frame_too_large") == 0 || strcmp(code, "protocol_version_unsupported") == 0 ||
-        strcmp(code, "sequence_gap") == 0 || strcmp(code, "protocol_sequence_conflict") == 0 || strcmp(code, "task_cancelled") == 0 ||
-        strcmp(code, "resource_state_invalid") == 0 || strcmp(code, "signal_not_found") == 0 ||
-        strcmp(code, "message_id_conflict") == 0) return ONESAY_ERR_PROTOCOL;
-    return ONESAY_OK;
+/* A server error code is lower snake case, as every registered one is: a letter, then letters, digits and underscores, at most 64. */
+#define ONESAY_ESP32_ERROR_CODE_MAX_LENGTH 64U
+
+static bool error_code_grammar(const char *code, size_t length) {
+    size_t index;
+    if (length == 0U || length > ONESAY_ESP32_ERROR_CODE_MAX_LENGTH || code[0] < 'a' || code[0] > 'z') return false;
+    for (index = 1U; index < length; index++) {
+        const char character = code[index];
+        if (!((character >= 'a' && character <= 'z') || (character >= '0' && character <= '9') || character == '_')) return false;
+    }
+    return true;
+}
+
+/* Codes whose class predates the registry rules below and differs from them. Applications already read these classes, so they stay. */
+static const struct {
+    const char *code;
+    onesay_err_t error;
+} kept_error_classes[] = {
+    {"message_invalid", ONESAY_ERR_PROTOCOL},
+    {"task_cancelled", ONESAY_ERR_PROTOCOL},
+    {"resource_state_invalid", ONESAY_ERR_PROTOCOL},
+    {"signal_not_found", ONESAY_ERR_PROTOCOL},
+    {"provider_rate_limited", ONESAY_ERR_RATE_LIMITED},
+};
+
+/* The class of a Task WSS error code, read from the generated error registry (onesay_control_error_find, the table the Control client
+ * reads). The event always keeps the exact code, so an application can tell apart two codes of one class; the runtime's own recovery
+ * reads rate_limited and sequence_gap by class and exact code.
+ *   1. A code in kept_error_classes keeps its class.
+ *   2. A registered code is the value whose canonical code it is; else, registered as 503 and retryable, ONESAY_ERR_SERVICE_UNAVAILABLE,
+ *      as the Control client reads it; else its category's value: authentication ONESAY_ERR_AUTH, authorization and the agent
+ *      category (Consent and Delegation refusals) ONESAY_ERR_GRANT, a retryable quota and rate code ONESAY_ERR_RATE_LIMITED (a class
+ *      an application waits on and repeats), task provider ONESAY_ERR_PROVIDER, protocol ONESAY_ERR_PROTOCOL; else 401
+ *      ONESAY_ERR_AUTH and 403 ONESAY_ERR_GRANT.
+ *   3. Any other code is ONESAY_ERR_INVALID_ARG, the class the Control client gives a registered code outside its classes; it is never
+ *      retried by class. That covers a quota and rate code that is not retryable (budget_exceeded, money exhaustion, and
+ *      quota_exceeded, which an application tells by its exact code, as from a Control call), a validation, request or resource
+ *      refusal, and a code this registry does not list (a later contract protocol's).
+ * Only a code that is not lower snake case is refused (ONESAY_OK). */
+static onesay_err_t map_error_code(const char *code, size_t length) {
+    const onesay_control_error_definition_t *definition;
+    size_t index;
+    int value;
+    if (!error_code_grammar(code, length)) return ONESAY_OK;
+    for (index = 0U; index < sizeof(kept_error_classes) / sizeof(kept_error_classes[0]); index++) {
+        if (strcmp(code, kept_error_classes[index].code) == 0) return kept_error_classes[index].error;
+    }
+    definition = onesay_control_error_find(code);
+    if (definition == NULL) return ONESAY_ERR_INVALID_ARG;
+    for (value = ONESAY_ERR_INVALID_ARG; value <= ONESAY_ERR_SERVICE_UNAVAILABLE; value++) {
+        if (strcmp(onesay_error_canonical_code((onesay_err_t)value), code) == 0) return (onesay_err_t)value;
+    }
+    if (definition->http_status == 503 && definition->retryable) return ONESAY_ERR_SERVICE_UNAVAILABLE;
+    if (strcmp(definition->category, "authentication") == 0) return ONESAY_ERR_AUTH;
+    if (strcmp(definition->category, "authorization") == 0 || strcmp(definition->category, "agent") == 0) return ONESAY_ERR_GRANT;
+    if (strcmp(definition->category, "quota_rate") == 0 && definition->retryable) return ONESAY_ERR_RATE_LIMITED;
+    if (strcmp(definition->category, "task_provider") == 0) return ONESAY_ERR_PROVIDER;
+    if (strcmp(definition->category, "protocol") == 0) return ONESAY_ERR_PROTOCOL;
+    if (definition->http_status == 401) return ONESAY_ERR_AUTH;
+    if (definition->http_status == 403) return ONESAY_ERR_GRANT;
+    return ONESAY_ERR_INVALID_ARG;
+}
+
+/* The registry's retryable for an event that carries no retryable member (task.failed, signal.failed); false for an unlisted code. */
+static bool registered_retryable(const char *code) {
+    const onesay_control_error_definition_t *definition = onesay_control_error_find(code);
+    return definition != NULL && definition->retryable;
 }
 
 static bool decode_error_code(
@@ -114,7 +161,7 @@ static bool decode_error_code(
     size_t length = 0U;
     memset(code, 0, sizeof(code));
     if (!onesay_json_copy_small_string_field(document, object_index, "code", code, sizeof(code), &length)) return false;
-    event->error = map_error_code(code);
+    event->error = map_error_code(code, length);
     if (event->error == ONESAY_OK || length > ONESAY_MAX_EVENT_CONTENT_BYTES) {
         onesay_json_secure_zero(code, sizeof(code));
         return false;
@@ -125,10 +172,23 @@ static bool decode_error_code(
     return true;
 }
 
+/* The contract protocol this SDK compiles: its capability and method reports send "protocol_version":"5" (control/client.c). */
+#define ONESAY_ESP32_SDK_CONTRACT_PROTOCOL 5U
+
+/* From contract protocol 4 the welcome also carries contract_protocol, the negotiated protocol, as LiveKit's JoinResponse
+ * server_info.protocol. The upgrade URL declares no protocol, so the service negotiates the lowest protocol it serves; the member is
+ * absent below protocol 4 and is accepted only as this SDK's protocol, the only view this decoder reads. */
+static bool welcome_contract_protocol_valid(const onesay_json_document_t *document, int data_index) {
+    uint64_t contract_protocol;
+    const int index = onesay_json_field_index(document, data_index, "contract_protocol");
+    return index == -1 || (index >= 0 && onesay_json_parse_uint64(document, index, &contract_protocol) &&
+        contract_protocol == ONESAY_ESP32_SDK_CONTRACT_PROTOCOL);
+}
+
 static bool decode_connection_welcome(const onesay_json_document_t *document, int data_index, onesay_event_t *event) {
     static const char *const fields[] = {
         "connection_id", "project_id", "environment_id", "principal_id", "room_id",
-        "heartbeat_interval_ms", "connection_timeout_ms", "max_audio_frame_ms", "protocol_version"
+        "heartbeat_interval_ms", "connection_timeout_ms", "max_audio_frame_ms", "protocol_version", "contract_protocol"
     };
     char protocol_version[4];
     size_t protocol_length = 0U;
@@ -136,6 +196,7 @@ static bool decode_connection_welcome(const onesay_json_document_t *document, in
     uint64_t connection_timeout_ms;
     uint64_t max_audio_frame_ms;
     return onesay_json_object_has_only_fields(document, data_index, fields, sizeof(fields) / sizeof(fields[0])) &&
+        welcome_contract_protocol_valid(document, data_index) &&
         copy_id_field(document, data_index, "connection_id", "conn_", event->connection_id) &&
         copy_id_field(document, data_index, "project_id", "prj_", event->project_id) &&
         copy_id_field(document, data_index, "environment_id", "penv_", event->environment_id) &&
@@ -420,9 +481,11 @@ static bool decode_failed(
         !copy_id_field(document, data_index, "task_id", "task_", event->task_id) ||
         !onesay_json_copy_small_string_field(document, data_index, "status", status, sizeof(status), &status_length) ||
         strcmp(status, "failed") != 0) return false;
-    return error_index >= 0 &&
-        onesay_json_object_has_only_fields(document, error_index, error_fields, sizeof(error_fields) / sizeof(error_fields[0])) &&
-        decode_error_code(document, error_index, event);
+    if (error_index < 0 ||
+        !onesay_json_object_has_only_fields(document, error_index, error_fields, sizeof(error_fields) / sizeof(error_fields[0])) ||
+        !decode_error_code(document, error_index, event)) return false;
+    event->retryable = registered_retryable(event->content);
+    return true;
 }
 
 static bool decode_task_cancelled(const onesay_json_document_t *document, int data_index, onesay_event_t *event) {

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "onesay-esp32-sdk",
-  "version": "v0.1.12",
+  "version": "v0.1.13",
   "files": [
     {
       "path": ".gitattributes",
@@ -15,13 +15,13 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 34782,
-      "sha256": "160dbe1197fc4602d203608fef9b16d509a7e0734165105916af1046a7cd19ca"
+      "bytes": 37868,
+      "sha256": "6b1e974ad1d126e110a967669d61dfea502a68ad6ff2b6e3001e1371725de01b"
     },
     {
       "path": "CHANGELOG.zh-CN.md",
-      "bytes": 33065,
-      "sha256": "13c4e33f2ef587d412cd0a15b4df352c2e0aff7e822eae5ce994e2b2839ee629"
+      "bytes": 36162,
+      "sha256": "e9eb3e61dc52446fcb17c48fa8b430bbdb8ab9c0bb3064fbb32353182712eeb5"
     },
     {
       "path": "CMakeLists.txt",
@@ -56,12 +56,12 @@
     {
       "path": "README.md",
       "bytes": 7829,
-      "sha256": "efd416b28e9e76f0e1e97339cadca1ced3c2e03ee876fc0479a47bb27f431134"
+      "sha256": "b6fa0c0b1b358ad6d2d1cce3c4266b265142b7f670a421da7125d32fd7b18885"
     },
     {
       "path": "README.zh-CN.md",
       "bytes": 7622,
-      "sha256": "9278c542eeef957da3878d25ea870149cce89df237b8619f23a2e5deac206470"
+      "sha256": "7ef74b8a8b002080e12605c59d384cc001e6e59595a51960dc7a43f9de714c25"
     },
     {
       "path": "SECURITY.md",
@@ -106,12 +106,12 @@
     {
       "path": "docs/QUICKSTART.md",
       "bytes": 7478,
-      "sha256": "7f73040eb43123dbb5852bb0b78a666f97216d68e5270f55596dfc18d9837a95"
+      "sha256": "bdf4fc1adc0f8b410bc6da9fdc1f0424636bdd96ea4ac05bf99508e42efe4e95"
     },
     {
       "path": "docs/QUICKSTART.zh-CN.md",
       "bytes": 7438,
-      "sha256": "8660b19482251b806273807ed8ab8c1c8e5f9ff6e90fe4bddcf72c6c8a7fcc53"
+      "sha256": "353b78eb9a480bb80766da71ab92c757ea6b0650fa6210031c27ed6d78f68bf1"
     },
     {
       "path": "examples/agent_call/CMakeLists.txt",
@@ -121,12 +121,12 @@
     {
       "path": "examples/agent_call/README.md",
       "bytes": 10306,
-      "sha256": "fea17b9e4eaaf670cf1ee897329b4eb8633ce60a55c5f11817c825fed600561a"
+      "sha256": "7e31cf9b926bbfcaa45e320faac196ba93b4ae45d109759a7eb275b7339db92a"
     },
     {
       "path": "examples/agent_call/README.zh-CN.md",
       "bytes": 3476,
-      "sha256": "22c0848dd28b13eb2a6be017ad106b933aafd7ff32964fd01c698b7e7a22a846"
+      "sha256": "3e8a4a7f4d7f8fa7694ca5af7f95a04b01b1bc277346856676d0d0f7719292c6"
     },
     {
       "path": "examples/agent_call/main/CMakeLists.txt",
@@ -171,12 +171,12 @@
     {
       "path": "examples/box3_agent_call/README.md",
       "bytes": 7382,
-      "sha256": "c3bcb1dce2b7d551b09ab8339d079d77df96ab11ae2ebb3090bf1a22f006c107"
+      "sha256": "fd89e7e9c760cd3285253f458c03c3fd6a3e183647a456b143460efb2c595ff0"
     },
     {
       "path": "examples/box3_agent_call/README.zh-CN.md",
       "bytes": 7023,
-      "sha256": "d32d98185fe7318a6fe23fa938d6b58247e139b3fc52144ec19c780181b21a48"
+      "sha256": "0a64b3655e2e041826ff78b4046d24e9271ff24619237cb9ba2724bb6ff565c4"
     },
     {
       "path": "examples/box3_agent_call/codec_board-idf6.patch",
@@ -266,12 +266,12 @@
     {
       "path": "examples/rtc_smoke/README.md",
       "bytes": 10608,
-      "sha256": "ae69bc1b5a98347676cfcc180f676499e530a12508c276f3e1e16b0f4c0b3be6"
+      "sha256": "c9898bd7406300622296012b46da678aea3c4c9d1373ef2fb8a713ef15672d6d"
     },
     {
       "path": "examples/rtc_smoke/README.zh-CN.md",
       "bytes": 2068,
-      "sha256": "33d4d34deb230c5e783823efe418415cb0ebadea7b37a801a9e8b0cfee107ab8"
+      "sha256": "77e679d899bb92745c82591b39a66c71e96bcf24c867b8ebd4b6be37bea1f254"
     },
     {
       "path": "examples/rtc_smoke/main/CMakeLists.txt",
@@ -306,12 +306,12 @@
     {
       "path": "examples/voice_button/README.md",
       "bytes": 7702,
-      "sha256": "85cb430f4212a344e3c13d11c1aefe1f453a35a3966c4c914e9f1a1241f520a6"
+      "sha256": "8abf91a2af74f0173e49bc18752c543fcd5feafe91eea1171efb6b58d5c4cefc"
     },
     {
       "path": "examples/voice_button/README.zh-CN.md",
       "bytes": 1810,
-      "sha256": "bde51bb0bb7919da42624eb12d80bda45ae415d3f7bb759a72a7cbecacb54b9d"
+      "sha256": "bcc815f7742a5a92f60bc83fa74ae540223c3c1704c173288d4bf90736bcbbd4"
     },
     {
       "path": "examples/voice_button/main/CMakeLists.txt",
@@ -336,7 +336,7 @@
     {
       "path": "idf_component.yml",
       "bytes": 2820,
-      "sha256": "baab97c78bb2981a964a503832d9f5308edf4c49202fc9fce0887fc955eaf40c"
+      "sha256": "459547d131cef9f76dea1a4abcdf7d7456e5beb8a8a03f6d44ee4f833b1578ff"
     },
     {
       "path": "include/delegation_execution.h",
@@ -560,8 +560,8 @@
     },
     {
       "path": "include/onesay_client.h",
-      "bytes": 13105,
-      "sha256": "562baec48f5814cec3327c56b36b614d75ecdb036f0ba0203440b6bc79a11209"
+      "bytes": 13670,
+      "sha256": "aa36f5a07d5c02b35adca749252f9858520081fe4badac7bf6ad9c5c7ef81f01"
     },
     {
       "path": "include/onesay_contract_crypto.h",
@@ -570,8 +570,8 @@
     },
     {
       "path": "include/onesay_control_contract.h",
-      "bytes": 12983,
-      "sha256": "000c6a544d698daf600d6ab3c5344166ff3581b75dbe423e26770b435c7709c1"
+      "bytes": 13043,
+      "sha256": "4468b31e31ef72b046bb861c7b32e75d2aa13ea0fdd9594e6c8dd89084ec2216"
     },
     {
       "path": "include/onesay_delegation_contract.h",
@@ -586,7 +586,7 @@
     {
       "path": "include/onesay_esp32_contract.h",
       "bytes": 4247,
-      "sha256": "6300f20889f1a175f98ea05c39a08b5b4e7dce9aa6169c33aa850a018a55a99a"
+      "sha256": "4eb954ef57b16f56f53c990411ef2129c1dbd968d2b4ce52e8a474d6d7dee415"
     },
     {
       "path": "include/onesay_esp32_control.h",
@@ -745,8 +745,8 @@
     },
     {
       "path": "src/protocol/event_decoder.c",
-      "bytes": 32790,
-      "sha256": "c3d42cfd59c721964dbb3543c33dfd3bf5bec3f691e05f84754721814d1c1345"
+      "bytes": 36582,
+      "sha256": "86c3fab798334200c64a58d63cc2fb61f55f56b11a6cd1c8a10bf5bb803bd3f9"
     },
     {
       "path": "src/protocol/frame.c",

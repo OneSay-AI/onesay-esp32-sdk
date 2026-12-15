@@ -2,6 +2,23 @@
 
 [English](CHANGELOG.md) | [简体中文](CHANGELOG.zh-CN.md)
 
+## 0.1.13 (preview)
+
+### Added
+
+- **Published `sandbox_not_configured` error code.** Added `sandbox_not_configured` (HTTP 503, non-retryable, `resource`) to the generated Control contract error table, while keeping `ONESAY_SPEC_SHA256` at Contract Protocol 5 (`b442540b23c2af9877d21bd0a993e9be041fc7970c6f92ea9703a0402a15fbd7`).
+
+### Changed
+
+- **On the Task voice connection, `quota_exceeded` is `ONESAY_ERR_INVALID_ARG`.** It was `ONESAY_ERR_RATE_LIMITED`, a class an application waits on and repeats, but the code is not retryable. It now arrives as `ONESAY_ERR_INVALID_ARG` with `retryable` false and its exact code in `content`, as a Control call reports it. Code that recognised a quota refusal by `ONESAY_ERR_RATE_LIMITED` on a Task event should read `content` instead.
+
+### Fixed
+
+- **Task voice connections accept the contract protocol 5 welcome.** The service sends `connection.welcome` with `contract_protocol` (the negotiated contract protocol), and the event decoder refused that welcome, so a dictation connection failed with `protocol_sequence_conflict` before it joined the room. The decoder now accepts `contract_protocol` when it is the SDK's contract protocol 5 and still refuses any other value or member.
+- **A `task.failed` with `content_blocked` is decoded.** The code maps to `ONESAY_ERR_PROVIDER`, as its earlier value `provider_invalid_response` did, and the event keeps the exact code; the decoder no longer refuses the event.
+- **Task `error` events with any service code are decoded, so money exhaustion is reported as itself.** The decoder knew only a hand-written list of codes and refused an `error` event with any other code, for example `budget_exceeded` when the account cannot pay for a dictation task, or a Consent refusal; the device then failed with `protocol_sequence_conflict` instead of the real cause. The decoder now takes each code's class from the SDK's generated error table (`onesay_control_contract.h`). Money exhaustion (`budget_exceeded`) arrives as `ONESAY_ERR_INVALID_ARG` with `retryable` false and its exact code, as a Control call reports it, never as a class to wait on and repeat; tell it by `content`. Retryable quota and rate codes are `ONESAY_ERR_RATE_LIMITED`, Consent and Delegation refusals `ONESAY_ERR_GRANT`, a retryable 503 such as `capability_authority_unavailable` `ONESAY_ERR_SERVICE_UNAVAILABLE`, an invalid request such as `task_profile_input_unsupported` `ONESAY_ERR_INVALID_ARG`. Codes that already had a class keep it, except `quota_exceeded` (see Changed). The event keeps the exact code in `content`. A code this SDK version does not list, which a later service version may add, arrives as `ONESAY_ERR_INVALID_ARG` with its exact code, never as a protocol error; only a code that is not lower snake case is refused.
+- **`task.failed` and `signal.failed` events carry the code's `retryable`.** These events have no `retryable` member, so `retryable` was always `false`; the SDK now sets it from the error table, for example `false` for `content_blocked` and `no_speech` and `true` for `provider_unavailable`.
+
 ## 0.1.12 (preview)
 
 ### Breaking changes
