@@ -29,7 +29,7 @@ credentials.
   rejects other ESP-IDF revisions; link-time optimization (LTO) is not
   supported.
 - The dependencies declared in `idf_component.yml`, resolved by the ESP-IDF
-  Component Manager. RTC targets are ESP32-S3 and ESP32-P4.
+  Component Manager. The RTC target is ESP32-S3.
 - TLS builds must enable `CONFIG_MBEDTLS_HAVE_TIME` and
   `CONFIG_MBEDTLS_HAVE_TIME_DATE` and must leave `CONFIG_ESP_TLS_INSECURE` and
   `CONFIG_ESP_TLS_SKIP_SERVER_CERT_VERIFY` disabled. The component refuses to
@@ -347,17 +347,17 @@ output. The Control last-error accessor keeps the server error code, request ID
 and retryability. No Provider credential or native Room, job or session is
 exposed.
 
-The output contains the complete AgentExecution and playback resource. Keep the
+The output contains the complete AgentExecution resource. Keep the
 `pending`, `running`, `unknown`, `stopped` and `failed` states, null values and
-server timestamps as returned. Playback is an expiring observation; it cannot
-prove that audio was heard, its source, current permission, cost or an effective
-stop.
+server timestamps as returned. `playback` is retired and always null.
 
 ## RTC stream receive
 
 After RTC prepare and before audio connect, call
-`onesay_esp32_rtc_prepare_stream_receive` once with one to four unique `app.*`
-topics and open, chunk and end callbacks. This fixes the reader registrations for
+`onesay_esp32_rtc_prepare_stream_receive` once with one to four unique topics and
+open, chunk and end callbacks. A topic is an `app.*` name or `lk.transcription`, on
+which the Agent sends the words of the call; `lk.transcription` counts as two of the
+four. This fixes the reader registrations for
 the Room's lifetime; registering grants no receive rights. After the audio
 connect, `onesay_esp32_rtc_configure_stream_receive` installs your local receive
 configuration: the prepared topics to consume, the per-stream bounds (bytes,
@@ -366,11 +366,21 @@ makes no request and has no expiry; a new configuration replaces it and ends
 active streams with a failed end. Any participant of the one-call Room may send,
 as LiveKit allows; the join tokens' grants are the fence.
 
-Each prepared topic has at most one active stream. The SDK keeps up to 64
-consumed stream IDs across configurations, checks clock rollback, chunk
-sequence, byte counts and the stream's local duration, and exposes only a
-callback handle and topic metadata (the sender is a LiveKit identity, so
-`participant_id` stays empty).
+Each prepared `app.*` topic has at most one active stream, `lk.transcription` two.
+To receive the words, set `max_concurrent_streams` to at least 2, because the caller
+and the Agent may speak at the same time.
+A call may have any number of streams. The SDK keeps the newest `max_stream_ids`
+(at most 64) stream IDs across configurations and does not take a stream with one
+of them again. It checks chunk sequence, byte counts and the
+stream's local duration (at most one hour), and exposes a callback handle, topic
+metadata and, inside the open callback, the sender's LiveKit identity
+(`participant_id` stays empty).
+
+On `lk.transcription` the sender identity names whose words these are: this
+device's own identity or the Agent's. The Agent's words are one growing stream per
+reply, so append its chunks. The caller's words come as a new stream each time they
+change, always with the whole text so far, so a new stream replaces the one before.
+The words arrive only where the Agent's configuration publishes them.
 
 Callback metadata and chunk bytes are borrowed until the callback returns. Text
 chunks may split UTF-8 code points and are not NUL-terminated. Callbacks must be
@@ -382,7 +392,8 @@ storage for explicit cleanup.
 Call `onesay_esp32_rtc_poll_stream_receive` from your serialized application loop
 to end streams past their local duration when no event arrives. Poll
 makes no network request and creates no timer or task. A busy poll returns an
-error without disabling receive. Only a normal end with the correct sequence and
+error without disabling receive. An event that arrives during a poll or a configure
+is lost: the streams active then get a failed end, and later ones are received. Only a normal end with the correct sequence and
 declared length reports success. Local cancellation keeps the topic slot occupied
 until the stream ends or the Room is destroyed. A successful end is not durable
 completion.
@@ -398,18 +409,28 @@ shared context. Registration happens once before connect and stays for the Room'
 lifetime; it grants no authority. After the audio connect,
 `onesay_esp32_rtc_configure_rpc_receive` installs your local configuration: the
 prepared methods to handle, the payload bound, the local duration of a request,
-the number of requests and a clock. It makes no request and has no expiry; any
-caller of the one-call Room may call, as LiveKit allows, and the packet and
-stream configurations do not touch it. Outbound RPC calls are not supported.
+and a clock. Start the structure with `{0}`, so that a member you do not set is off. `max_request_ids` must be
+1 to 64 and changes nothing. The call makes no request and has no expiry, and
+the packet and stream configurations do not touch it. Outbound RPC calls are not supported.
+
+`agent_callers_only` in that configuration says who may call:
+
+- `false`, the default: any participant of the Room that may send data, as LiveKit allows.
+- `true`: only an Agent that is in the Room now. Every other caller gets the fixed
+  application error and your handler does not run. Set it when only the Agent should
+  control the device. The SDK knows at most four Agents at once. It also refuses an Agent
+  that LiveKit hides from the Room, a request sent with LiveKit's server API, and a first
+  request that arrives before the Room has told the device about its Agent.
 
 Handlers run synchronously on the receive thread; they must be bounded and
 thread-safe and must not block or call SDK APIs. Each accepted request gets exactly
 one reply. `ONESAY_OK` sends the handler's reply bytes (valid UTF-8, no NUL, within
 the current configuration and `max_reply_bytes`). Any other return, a
 configuration change, a missed deadline or a bound violation sends one fixed
-application error without data. A repeated request ID is never executed again and
-gets no second reply; 64 IDs are kept per Room. The local deadline is the
-configured duration; the server still enforces the caller's timeout. A reply is an application response, never Action authority: privileged
+application error without data. A call may have any number of requests. The SDK keeps
+the newest 64 request IDs: a kept ID is never executed again and gets no
+second reply. An older ID is forgotten, and a request that comes again with it is
+executed again. If an action must not happen twice, check for that in your handler. The local deadline is the configured duration; the server still enforces the caller's timeout. A reply is an application response, never Action authority: privileged
 effects need their own current Grant, Consent, input and receipt. Keep handlers
 and context alive until a successful RTC close. At most two RTC instances per
 process can hold RPC handlers at once.

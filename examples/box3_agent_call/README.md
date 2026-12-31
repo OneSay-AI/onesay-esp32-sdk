@@ -44,6 +44,7 @@ NVS keys (`onesay_board` namespace):
 | `environment` (optional) | `0` selects `ONESAY_ENVIRONMENT_CUSTOM` (mapped by character `'0'`; configure both URLs in `sdkconfig.defaults` before `idf.py set-target`); omitted or any other value selects Production (`ONESAY_ENVIRONMENT_PRODUCTION`) |
 | `spk_volume` (optional) | `0` to `100` (default `70`) |
 | `ntp_server` (optional) | SNTP time server (default `pool.ntp.org`) |
+| `label_lang` (optional) | Language of the AI mark: `zh` (default), `en`, or `ja`; read only in a build that shows the mark |
 | `mic_check` (optional) | Set to `1` to log microphone levels for 30 s and stop before networking |
 | `barge_vad` (optional) | Set to `1` to time barge-ins locally for the call summary (off by default; server-side VAD interrupts the Agent) |
 
@@ -55,15 +56,22 @@ NVS keys (`onesay_board` namespace):
 
 **Ready chime.** After connecting, the microphone transmits silence until the Agent's first audio reaches the speaker (up to 75 s), then plays a short chime signaling you can speak. Keep `spk_volume` below echo-canceller reference clipping.
 
+**The AI mark.** The board can say on its screen, during every call, that the voice is an AI's: `AI生成语音`, `AI-generated voice`, or `AI生成音声`. Rules in some places require it. One line in `sdkconfig.defaults`, set before `idf.py set-target`, decides:
+
+- `CONFIG_ONESAY_AI_VOICE_LABEL="on"`: the mark is lit from before the board connects until the call is over. A board whose screen does not start makes no call and prints the reason.
+- `CONFIG_ONESAY_AI_VOICE_LABEL="off"`: the screen stays dark.
+
+Without the line the example builds as with `"off"`, and the build and the start log say so. Any other value stops the build. The program cannot detect a broken screen or cable, so look at the screen once on each board.
+
 ## Build and run
 
 In an active ESP-IDF 6.0.2 terminal (see Espressif's [Get Started guide for v6.0.2](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/get-started/index.html)), copy the example and build for Production:
 
 ```bash
 cd ~
-[ -d onesay-esp32-sdk ] || git clone --branch v0.1.13 https://github.com/OneSay-AI/onesay-esp32-sdk.git
+[ -d onesay-esp32-sdk ] || git clone --branch v0.2.0 https://github.com/OneSay-AI/onesay-esp32-sdk.git
 [ -d ~/my_call ] || cp -r onesay-esp32-sdk/examples/box3_agent_call ~/my_call
-[ -d ~/my_call/components/onesay ] || git clone --branch v0.1.13 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_call/components/onesay
+[ -d ~/my_call/components/onesay ] || git clone --branch v0.2.0 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_call/components/onesay
 cd ~/my_call
 python -m pip install idf-component-manager==3.1.2
 python setup_codec_board.py

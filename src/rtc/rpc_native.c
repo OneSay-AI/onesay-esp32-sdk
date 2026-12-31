@@ -4,9 +4,10 @@
 
 onesay_err_t onesay_rtc_native_install_rpc_methods(onesay_esp32_rtc_t *session,
     const onesay_rtc_rpc_method_t *methods, size_t count, livekit_rpc_handler_t handler) {
+    size_t max_methods = ONESAY_RTC_RPC_RECEIVE_METHODS;
     if (!session || !session->room || atomic_load(&session->closed) ||
         atomic_load(&session->state) != ONESAY_RTC_PREPARED || !methods ||
-        count == 0U || count > ONESAY_RTC_RPC_RECEIVE_METHODS || !handler)
+        count == 0U || count > max_methods || !handler)
         return ONESAY_ERR_INVALID_ARG;
     /* Validate the complete bounded list before the first native side effect.
      * Methods share the canonical packet topic grammar; no second parser. */

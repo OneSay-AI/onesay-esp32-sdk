@@ -11,4 +11,13 @@ config BOX3_BOARD_DIAGNOSTICS
         Turns on FreeRTOS run-time statistics, so the once-a-second line can report each
         core's idle share.
 
+config ONESAY_AI_VOICE_LABEL
+    string "Show on the screen that the voice is an AI's (on or off)"
+    default ""
+    help
+        "on": during every call the screen says that the voice is an AI's, and a board
+        whose screen does not start makes no call. "off": the screen stays dark.
+        Empty builds as "off", with a warning. The value that belongs to your OneSay
+        environment is in the BOX-3 guide.
+
 endmenu

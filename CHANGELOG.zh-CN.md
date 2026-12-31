@@ -2,6 +2,30 @@
 
 [English](CHANGELOG.md) | [简体中文](CHANGELOG.zh-CN.md)
 
+## 0.2.0（预览版）
+
+### 破坏性变更
+
+- **`onesay_rtc_rpc_policy_config_t`新增`agent_callers_only`（结构体大小变更）**。设为`true`时，只有正在房间内的Agent可以调用您的RPC方法，其他调用方会收到固定的应用错误，处理函数不会运行。默认为`false`：任何有权发送数据的参与者都可以调用，与以前相同。SDK最多同时识别四个Agent。以下请求也会被拒绝：在LiveKit房间中隐藏的Agent发出的请求、通过LiveKit服务端API发出的请求，以及设备尚未从房间得知Agent加入时到达的首个请求。该成员位于结构体末尾，结构体大小随之改变：请重新编译固件，并用`{0}`初始化结构体，让未设置的成员保持关闭。
+- **`max_request_ids`不再限制可执行的RPC请求次数**。在0.1.13及更早版本中，`onesay_esp32_rtc_configure_rpc_receive`的每份配置最多接受`max_request_ids`个请求，每个房间最多64个，之后的请求全部拒绝。现在每个房间的请求次数不限。SDK始终记住最近64个请求编号，不会再次执行已记住的编号；`max_request_ids`仍须为1到64，但不再起其他作用。如果您的固件把它设为1，让某个动作只执行一次，请把这项检查移到处理函数中。隔了64个更新的请求之后再次到达的旧请求会再执行一次，因此不能重复的动作也需要自行检查。
+
+### 新增
+
+- **通用自定义设备工具组件（`onesay_device_tools`）与参考示例（预览目录）**。在SDK预览目录中新增可复用组件`onesay_device_tools`（参数边界校验与保留工具名校验）以及两套参考示例：`examples/device_tools_175c`（Waveshare ESP32-S3-Touch-AMOLED-1.75C）和`examples/device_tools_serial_printer`（示例层ESC/POS串口热敏打印驱动，核心SDK不包含任何打印机代码）。在服务端开放自定义设备工具前，这些预览文件暂不包含在公开发布归档中。
+- **整通通话持续接收`lk.transcription`实时字幕流**。SDK支持在整通通话期间持续接收`lk.transcription`数据流，并改用单调时钟跟踪数据流与RPC过期状态，修复系统时钟回拨导致接收中断的问题。
+- **`startDeviceAgentCall`新增房间容量已满错误码`capacity_busy`**。当无可用房间位置时返回`capacity_busy`，开发板示例会准确上报该错误码。
+- **BOX-3参考示例新增可选AI语音状态标签（`CONFIG_ONESAY_AI_VOICE_LABEL`）**。`examples/box3_agent_call`增加Kconfig选项`CONFIG_ONESAY_AI_VOICE_LABEL`（`"on"`或`"off"`）；开启`"on"`时按条件引入用于ILI9342C屏幕的`espressif/esp_lcd_ili9341`（`==2.1.0`），并同步更新`THIRD_PARTY_NOTICES.md`。
+- **受测组件版本锁与构建防漂移检查**。`idf_component.yml`固定此前开放的24个传递RTC依赖，使全部33个受测RTC组件版本全部锁定；`third_party/idf_compat/tested_components.cmake`与`components.cmake`在构建时自动比对`dependencies.lock`并在版本漂移时中止构建。
+
+### 变更
+
+- **`AgentExecution`的`playback`字段已停用并恒为`null`**。线协议保留该字段以兼容早期固件，但取值恒为`null`。
+- **明确限定RTC目标芯片文档范围**。文档明确将RTC目标限定为带PSRAM的ESP32-S3（当前已构建并测试的目标；ESP32-P4尚未构建或测试）。
+
+### 修复
+
+- **传输层、自定义环境与BOX-3音频修复**。WebSocket传输拒绝未知URL；选择`ONESAY_ENVIRONMENT_CUSTOM`且未配置地址时按失败关闭（fail-closed）拦截；消除发布构建中`src/rtc/rpc_owner.c`的未使用日志标签编译告警；修复`examples/box3_agent_call`的麦克风静音键读取（`BSP_MUTE_STATUS`）与`mic_check`双声道数字静音检查。
+
 ## 0.1.13（预览版）
 
 ### 新增

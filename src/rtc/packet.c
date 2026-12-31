@@ -19,3 +19,6 @@ bool onesay_rtc_packet_topic_valid(const char *v) {
     }
     return !first;
 }
+static bool transcription(const char *v) {return terminated(v, 65U) && !strcmp(v, "lk.transcription");}
+bool onesay_rtc_stream_topic_valid(const char *v) {return transcription(v) || onesay_rtc_packet_topic_valid(v);}
+size_t onesay_rtc_stream_topic_readers(const char *v) {return transcription(v) ? 2U : 1U;}

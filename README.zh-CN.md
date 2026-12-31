@@ -34,7 +34,7 @@
 
 - **严格要求ESP-IDF v6.0.2。** 请按乐鑫[v6.0.2快速入门](https://docs.espressif.com/projects/esp-idf/zh_CN/v6.0.2/esp32s3/get-started/index.html)安装。构建时会拒绝其他版本，且不支持链接时优化（LTO）。文档中的每条`python`和`idf.py`命令均需在已激活ESP-IDF环境的终端中运行（`. $IDF_PATH/export.sh`，Windows下运行`export.ps1`或`export.bat`）。
 - **`idf-component-manager==3.1.2`。** 在运行`idf.py set-target`前执行：`python -m pip install idf-component-manager==3.1.2`。
-- **带PSRAM的ESP32-S3**（用于RTC；已声明ESP32-P4目标）。
+- **带PSRAM的ESP32-S3**（用于RTC）。
 - **强制TLS证书校验。** 中枢API和WebSocket连接需要ESP-IDF证书包（`esp_crt_bundle_attach`）或固定服务器证书，RTC同样使用证书包校验。请在`sdkconfig.defaults`中加入以下两行：
 
   ```text
@@ -50,7 +50,7 @@
 将本组件克隆到ESP-IDF项目的`components/onesay`目录（依赖项由ESP-IDF组件管理器在构建时自动解析）：
 
 ```bash
-git clone --branch v0.1.13 https://github.com/OneSay-AI/onesay-esp32-sdk.git components/onesay
+git clone --branch v0.2.0 https://github.com/OneSay-AI/onesay-esp32-sdk.git components/onesay
 ```
 
 本SDK通过GitHub分发，未发布至ESP Component Registry。
@@ -60,10 +60,10 @@ git clone --branch v0.1.13 https://github.com/OneSay-AI/onesay-esp32-sdk.git com
 `examples/`下的每个目录均为独立工程模板。复制示例到新目录、放入`components/onesay`，即可按生产环境构建：
 
 ```bash
-git clone --branch v0.1.13 https://github.com/OneSay-AI/onesay-esp32-sdk.git
+git clone --branch v0.2.0 https://github.com/OneSay-AI/onesay-esp32-sdk.git
 cd onesay-esp32-sdk
 cp -r examples/voice_button ~/my_voice
-git clone --branch v0.1.13 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_voice/components/onesay
+git clone --branch v0.2.0 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_voice/components/onesay
 cd ~/my_voice
 python -m pip install idf-component-manager==3.1.2
 idf.py set-target esp32s3

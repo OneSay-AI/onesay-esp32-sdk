@@ -23,7 +23,7 @@
  * Input/output/context storage must be separate and calls externally serialized.
  * Reentry on the same Control context is rejected. Output is cleared on failure.
  *
- * Output is the complete OneSay resource, including content-free playback facts.
+ * Output is the complete OneSay resource. Its playback field is retired and always null.
  * It is a server observation, not native execution success or remote hearing.
  * Preserve unknown/null/expiry; do not interpret local types as authorization. */
 onesay_err_t onesay_esp32_agent_execution_create(onesay_esp32_control_context_t *control,

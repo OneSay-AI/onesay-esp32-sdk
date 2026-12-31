@@ -34,7 +34,7 @@ This SDK is a protocol and connectivity component with no I2S, GPIO, DMA, codec,
 
 - **ESP-IDF v6.0.2 exactly.** Follow Espressif's [Get Started guide for v6.0.2](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/get-started/index.html). Other ESP-IDF versions are rejected at build time, and link-time optimization (LTO) is not supported. Run every `python` and `idf.py` command in an active ESP-IDF shell (`. $IDF_PATH/export.sh`, or `export.ps1` / `export.bat` on Windows).
 - **`idf-component-manager==3.1.2`.** Install before `idf.py set-target`: `python -m pip install idf-component-manager==3.1.2`.
-- **ESP32-S3 with PSRAM** for RTC (ESP32-P4 is declared as a target).
+- **ESP32-S3 with PSRAM** for RTC.
 - **Mandatory TLS certificate verification.** Control API and WebSocket connections require ESP-IDF's certificate bundle (`esp_crt_bundle_attach`) or a pinned server certificate, and RTC verifies TLS with the certificate bundle. Add both lines to `sdkconfig.defaults`:
 
   ```text
@@ -50,7 +50,7 @@ This SDK is a protocol and connectivity component with no I2S, GPIO, DMA, codec,
 Clone the component into `components/onesay` inside your ESP-IDF project (dependencies are resolved by the ESP-IDF Component Manager at build time):
 
 ```bash
-git clone --branch v0.1.13 https://github.com/OneSay-AI/onesay-esp32-sdk.git components/onesay
+git clone --branch v0.2.0 https://github.com/OneSay-AI/onesay-esp32-sdk.git components/onesay
 ```
 
 This SDK is distributed via GitHub rather than the ESP Component Registry.
@@ -60,10 +60,10 @@ This SDK is distributed via GitHub rather than the ESP Component Registry.
 Each directory under `examples/` is a standalone project template. Copy an example into a new directory, add the SDK at `components/onesay`, and build for Production:
 
 ```bash
-git clone --branch v0.1.13 https://github.com/OneSay-AI/onesay-esp32-sdk.git
+git clone --branch v0.2.0 https://github.com/OneSay-AI/onesay-esp32-sdk.git
 cd onesay-esp32-sdk
 cp -r examples/voice_button ~/my_voice
-git clone --branch v0.1.13 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_voice/components/onesay
+git clone --branch v0.2.0 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_voice/components/onesay
 cd ~/my_voice
 python -m pip install idf-component-manager==3.1.2
 idf.py set-target esp32s3

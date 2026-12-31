@@ -169,9 +169,11 @@ onesay_err_t onesay_esp32_rtc_connect_audio(onesay_esp32_rtc_t *session,
  * NEW idempotency key; the service continues this Device's one unfinished call. A new key is also correct after a retryable
  * 5xx (D13). A refusal keeps the service's code in control->last_error.code: delegation_required (no current standing
  * Delegation), delegation_revoked, grant_missing, resource_not_found (404: input->source_id is not this Device's own active
- * microphone, or input->agent_profile is not an Agent profile the service offers; the one profile is "call", the Environment's
- * realtime Agent), capability_not_enabled (403: device-initiated calls are not switched on for the Device's Environment; they are off
- * by default), budget_exceeded (429: the owner's balance cannot cover the start; with the service update that adds the balance
+ * microphone, or input->agent_profile is not an Agent profile the service offers: "call", the Environment's realtime Agent,
+ * or "text_reply", its pipeline Agent, which answers in text only, on LiveKit's text stream topic "lk.transcription": prepare that
+ * topic with onesay_esp32_rtc_prepare_stream_receive before the connect and configure it after), capability_not_enabled (403: device-initiated calls
+ * are not switched on for the Device's Environment, the default; or, for "text_reply", the Environment has no pipeline Agent that can
+ * run, or the service cannot answer in text), budget_exceeded (429: the owner's balance cannot cover the start; with the service update that adds the balance
  * check), and capability_authority_unavailable (503, retryable: call again later with a new key). Every other refusal (for example
  * 409 consent_request_mismatch) is final as well. On success *output is PREPARED and owns the admitted publication; join it
  * with onesay_esp32_device_agent_call_connect_audio and close it with onesay_esp32_rtc_close (leaving the Room ends the call).
@@ -268,7 +270,10 @@ typedef struct {
     char topics[ONESAY_RTC_PACKET_SEND_TOPICS][65]; /* unique app.* topics */
 } onesay_rtc_packet_config_t;
 
-/* A local clock for the receive bounds below (stream and RPC durations); never authority. */
+/* A local clock for the receive bounds below (stream and RPC durations); never authority. Only the time that passes counts, so it may
+ * be the wall clock: when that is set back during a call, nothing ends and receive goes on. Set forward, it ends the streams active at
+ * that moment; a clock that only counts up (esp_timer_get_time) never does. An answer of 0 means no clock and stops receive until the
+ * next configure. */
 typedef struct {
     uint64_t (*now_unix_ms)(void *context);
     void *context;
@@ -295,11 +300,14 @@ onesay_err_t onesay_esp32_rtc_send_packet(onesay_esp32_rtc_t *session,
     const onesay_rtc_send_packet_t *packet);
 
 /* The pinned native reader provides four topic slots, one active stream each.
+ * A topic is an app.* name, which takes one slot, or lk.transcription, on which
+ * LiveKit Agents sends the words of a call: it takes two slots, so the caller's
+ * words and the Agent's may overlap. Other lk.* topics are refused.
  * Registration occurs only before connect, avoiding unsafe native concurrent
  * register/unregister. Registration and configuration grant nothing: any
  * participant of the one-call Room may send, as LiveKit allows. Native chunks
  * and trailers omit the sender and its reader keys only by stream ID, so the
- * SDK keys every stream by its ID and never reuses one within the Room.
+ * SDK keys every stream by its ID. The number of streams in a call is not limited.
  * No targeted stream send, inline-content delivery, MIME/name projection,
  * retry, queue, framing, scheduler or upstream patch is supplied here. */
 #define ONESAY_RTC_STREAM_RECEIVE_TOPICS 4U
@@ -310,7 +318,14 @@ typedef struct {
     bool is_text;
     bool has_total_bytes;
     uint64_t total_bytes;
+    /* The sender's LiveKit identity, only inside on_open. On lk.transcription it is the
+     * participant whose words these are: this device's own identity, or the Agent's. */
+    const char *sender_identity;
 } onesay_rtc_received_stream_t;
+
+/* On lk.transcription the Agent sends its own words as one growing stream per reply:
+ * append its chunks. The caller's words come as a new stream each time they change,
+ * always with the whole text so far: a new stream replaces the one before it. */
 
 /* All values/content are borrowed only until return. Text content is bytes,
  * may span UTF-8 codepoints across chunks, and is not NUL-terminated. Callbacks
@@ -343,16 +358,16 @@ onesay_err_t onesay_esp32_rtc_prepare_stream_receive(onesay_esp32_rtc_t *,
  * successful RTC close, even after a replacement: native callbacks may still
  * borrow an older clock. External serialization of public SDK calls does not
  * serialize them with native callbacks. Maximum native stream ID length is 36;
- * at most max_stream_ids (<= 64) distinct IDs per Room are consumed, and IDs are
- * retained as tombstones across replacements to reject late reuse. */
+ * the newest max_stream_ids (<= 64) IDs are kept, also across replacements, and a
+ * stream with one of them is not taken again. */
 typedef struct {
     size_t topic_count;
     char topics[ONESAY_RTC_STREAM_RECEIVE_TOPICS][65]; /* prepared topics, unique */
     uint64_t max_stream_bytes; /* 1..1048576 */
-    uint32_t max_duration_ms; /* 1..60000, a local bound */
-    uint32_t max_concurrent_streams; /* 1..4, at most max_stream_ids */
-    uint32_t max_stream_ids; /* 1..64 */
-    uint32_t max_frames_per_stream; /* 1..256 */
+    uint32_t max_duration_ms; /* 1..3600000, a local bound */
+    uint32_t max_concurrent_streams; /* 1..4, at most max_stream_ids; at least 2 for lk.transcription, or overlapping words are lost */
+    uint32_t max_stream_ids; /* 1..64, the IDs kept */
+    uint32_t max_frames_per_stream; /* 1..65536; an Agent's reply on lk.transcription is sent word by word */
     uint32_t max_wire_bytes; /* 1..65536, per chunk */
     onesay_rtc_packet_clock_t clock;
 } onesay_rtc_stream_policy_config_t;
@@ -365,7 +380,8 @@ onesay_err_t onesay_esp32_rtc_configure_stream_receive(onesay_esp32_rtc_t *,
  * a failed end on the next poll, event or close, never a synthetic normal trailer.
  * Poll returns INVALID_ARG if policy is unavailable; PROTOCOL on concurrent use
  * without itself disabling reception. A concurrent native event which cannot
- * acquire the bounded callback owner fails closed; it is not queued/retried. */
+ * acquire the bounded callback owner is lost, not queued or retried: the streams
+ * active at that moment get a failed end, and later streams are received. */
 onesay_err_t onesay_esp32_rtc_poll_stream_receive(onesay_esp32_rtc_t *);
 
 /* RPC callee only. The pinned official runtime owns request IDs, ACK, framing,
@@ -383,12 +399,13 @@ onesay_err_t onesay_esp32_rtc_poll_stream_receive(onesay_esp32_rtc_t *);
  * ONESAY_OK sends reply->length bytes (valid UTF-8, no NUL, within the current
  * configuration and max_reply_bytes); any other return, a configuration change,
  * deadline miss or bound violation sends one fixed application error without
- * data. A repeated request ID is never executed again and gets no second reply,
- * including an ID first refused while a policy update or close was in progress;
- * at most 64 IDs per Room are retained across policy updates. Once the 64 IDs
- * are used, or while two native threads record at once, a new ID is not
- * recorded: it is never executed and each delivery gets the fixed failure again.
- * Any permitted caller can use up the 64-ID budget of a Room. No retry, queue,
+ * data. A Room may have any number of requests. The newest 64 IDs are remembered,
+ * whatever max_request_ids says and also across policy updates: a remembered ID
+ * is never executed again and gets no second reply, including an ID first
+ * refused while a policy update or close was in progress. An older ID is
+ * forgotten, and a request that comes again with it is executed again: an action
+ * that must not happen twice needs a check of its own in your handler. While two native threads record at once, a new ID is not recorded:
+ * it is never executed and that delivery gets the fixed failure. No retry, queue,
  * worker, timer, transport, or exact incoming-timeout claim is provided: the
  * local deadline is the policy duration/hard ceiling, the server keeps its own.
  * Keep handlers/context alive until successful RTC close. */
@@ -429,11 +446,18 @@ onesay_err_t onesay_esp32_rtc_prepare_rpc_receive(onesay_esp32_rtc_t *,
 
 /* Your local configuration for the default mode: which prepared methods are
  * handled and their bounds. It asks Control nothing, has no expiry and replaces
- * any earlier configuration; method_count 0 refuses every request. Any caller
- * of the one-call Room may call (the join tokens' grants are the fence). The
- * local deadline of a request is max_duration_ms from its arrival. At most
- * max_request_ids requests are executed per configuration; request-ID
- * tombstones survive replacements. Call it after connect_audio created the
+ * any earlier configuration; method_count 0 refuses every request. By default
+ * any caller of the one-call Room may call (the join tokens' grants are the
+ * fence). With agent_callers_only true only an Agent that is in the Room now may
+ * call; every other caller gets the fixed application error, and its ID is not
+ * remembered. At most four Agents are known at once. Refused too: an Agent that
+ * LiveKit hides from the Room, a request sent with the server API, and a first
+ * request that arrives before the Room has told the device about its Agent. The
+ * local deadline of a request is max_duration_ms from its arrival. The newest
+ * 64 request IDs are kept, also across replacements; the number of requests has
+ * no limit. max_request_ids is kept for compatibility: it has to be 1..64 and
+ * changes nothing. Start the structure with {0}, so that a member you do not set
+ * is off. Call it after connect_audio created the
  * native owners; it is refused for a server-authorized owner and while a
  * handler runs. The clock rules of configure_stream_receive apply. */
 typedef struct {
@@ -441,8 +465,9 @@ typedef struct {
     char methods[ONESAY_RTC_RPC_RECEIVE_METHODS][65]; /* prepared methods, unique */
     uint32_t max_payload_bytes; /* 1..ONESAY_RTC_RPC_MAX_PAYLOAD_BYTES, requests and replies */
     uint32_t max_duration_ms; /* 1..60000, a local bound */
-    uint32_t max_request_ids; /* 1..64 */
+    uint32_t max_request_ids; /* 1..64; checked, without effect */
     onesay_rtc_packet_clock_t clock;
+    bool agent_callers_only; /* false (the default): any participant of the Room; true: only an Agent */
 } onesay_rtc_rpc_policy_config_t;
 
 onesay_err_t onesay_esp32_rtc_configure_rpc_receive(onesay_esp32_rtc_t *,

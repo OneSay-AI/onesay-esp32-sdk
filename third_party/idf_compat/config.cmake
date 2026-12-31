@@ -1,3 +1,5 @@
+include("${CMAKE_CURRENT_LIST_DIR}/components.cmake")
+
 # Validate the resolved Kconfig values, not just requested defaults. 
 # They do not establish how an adapter or RTC behaves.
 function(onesay_validate_rtc_build_config)
@@ -39,4 +41,6 @@ function(onesay_validate_rtc_build_config)
       message(FATAL_ERROR "OneSay RTC audio does not support CONFIG_${onesay_unsupported}")
     endif()
   endforeach()
+  # The resolved component versions are the ones OneSay built RTC with (components.cmake).
+  onesay_validate_rtc_components()
 endfunction()

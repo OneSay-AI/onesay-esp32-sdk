@@ -24,8 +24,7 @@ static onesay_err_t native_error(livekit_err_t error) {
  * it, then the others, metadata included), for the owners that read it. The packet owner no longer
  * observes participants (no Control peer bindings to match). */
 static void participant_info(const livekit_participant_info_t *info, void *opaque) {
-    (void)info;
-    (void)opaque;
+    onesay_rtc_rpc_owner_agents(opaque, info);
 }
 
 static void native_state(livekit_connection_state_t state, void *opaque) {
@@ -33,6 +32,7 @@ static void native_state(livekit_connection_state_t state, void *opaque) {
     /* Before the closed latch, as close waits for this after it latches. */
     atomic_store(&session->native_live, state == LIVEKIT_CONNECTION_STATE_CONNECTING || state == LIVEKIT_CONNECTION_STATE_CONNECTED ||
         state == LIVEKIT_CONNECTION_STATE_RECONNECTING);
+    if (state != LIVEKIT_CONNECTION_STATE_CONNECTING && state != LIVEKIT_CONNECTION_STATE_CONNECTED) onesay_rtc_rpc_owner_agents_forget(session);
     /* No application callback or borrowed native event escapes this call. Close
      * latches first; queued connected/reconnecting callbacks cannot reopen it. */
     if (atomic_load(&session->closed)) return;

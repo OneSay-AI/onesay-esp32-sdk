@@ -2,6 +2,30 @@
 
 [English](CHANGELOG.md) | [简体中文](CHANGELOG.zh-CN.md)
 
+## 0.2.0 (preview)
+
+### Breaking changes
+
+- **`agent_callers_only` in `onesay_rtc_rpc_policy_config_t` changes the structure size.** With `true`, only an Agent that is in the Room can call your RPC methods; every other caller gets the fixed application error and your handler does not run. The default is `false`: any participant that may send data can call, as before. The SDK knows at most four Agents at once. It also refuses an Agent that LiveKit hides from the Room, a request sent with LiveKit's server API, and a first request that arrives before the Room has told the device about its Agent. The member is the last one of the structure, whose size changes: compile your firmware again, and start the structure with `{0}` so that a member you do not set is off.
+- **`max_request_ids` no longer limits how many RPC requests run.** Until 0.1.13, `onesay_esp32_rtc_configure_rpc_receive` accepted at most `max_request_ids` requests per configuration and 64 per Room, and refused every later one. Now a Room has any number of requests. The SDK always remembers the newest 64 request IDs and never executes a remembered one again; `max_request_ids` must still be 1 to 64 and has no other effect. If your firmware set it to 1 so that an action could run only once, move that check into your handler. A request that comes again after 64 newer ones is executed again, so an action that must not happen twice needs its own check too.
+
+### Added
+
+- **Custom device-tool component (`onesay_device_tools`) and reference examples (preview tree).** Added the reusable `onesay_device_tools` component (argument bounds checks and reserved tool-name validation) together with two reference examples in the SDK preview tree: `examples/device_tools_175c` (Waveshare ESP32-S3-Touch-AMOLED-1.75C) and `examples/device_tools_serial_printer` (example-layer ESC/POS serial thermal printer driver; the core SDK contains no printer code). These preview files remain omitted from the public release archive until server-side custom device tools open.
+- **Realtime `lk.transcription` stream receive for the full call.** The SDK receives `lk.transcription` data streams across the entire call duration, and stream/RPC expiry tracking uses a monotonic clock so system-clock setbacks no longer stop incoming stream or RPC delivery.
+- **`capacity_busy` error code for `startDeviceAgentCall`.** Added `capacity_busy` when no Room slot is available; board examples report this code accurately on refusal.
+- **Optional BOX-3 AI voice status label (`CONFIG_ONESAY_AI_VOICE_LABEL`).** `examples/box3_agent_call` adds the `CONFIG_ONESAY_AI_VOICE_LABEL` Kconfig option (`"on"` or `"off"`), conditionally fetching `espressif/esp_lcd_ili9341` (`==2.1.0`) for the ILI9342C panel when set to `"on"`, with matching updates in `THIRD_PARTY_NOTICES.md`.
+- **Tested component version lock and build-time drift check.** `idf_component.yml` fixes the 24 previously open transitive RTC dependencies so all 33 tested RTC components are pinned; `third_party/idf_compat/tested_components.cmake` and `components.cmake` compare `dependencies.lock` at build time and stop on version drift.
+
+### Changed
+
+- **`AgentExecution` `playback` field is retired and always `null`.** The wire field remains present for backward compatibility with earlier firmware and is always `null`.
+- **RTC target scope explicitly stated.** Documentation explicitly scopes RTC to ESP32-S3 with PSRAM (the built and tested target; ESP32-P4 is not yet built or tested).
+
+### Fixed
+
+- **Transport, custom environment, and BOX-3 audio fixes.** The WebSocket transport refuses unknown URLs; builds selecting `ONESAY_ENVIRONMENT_CUSTOM` fail closed when URLs are unset; an unused log-tag warning in `src/rtc/rpc_owner.c` on release builds is removed; and `examples/box3_agent_call` fixes microphone mute button reads (`BSP_MUTE_STATUS`) and two-channel digital silence checks in `mic_check`.
+
 ## 0.1.13 (preview)
 
 ### Added

@@ -26,6 +26,16 @@ This SDK's own source is licensed under Apache-2.0; see `LICENSE`. It includes t
 - License: Apache-2.0
 - Files: `third_party/livekit_audio_name/audio-track-name.patch`, `third_party/livekit_rpc_reply_target/rpc-reply-destination.patch`, and `third_party/livekit_signal_reassembly/signal-reassembly.patch`. The patches are applied to the fetched upstream sources at build time; no separate fork is published
 
+### BOX-3 example's screen (adapted ESP-BSP source)
+
+- Upstream: `espressif/esp-bsp`, component `espressif/esp-box-3` 3.2.1.
+- License: Apache-2.0, the same text as `third_party/native_lifecycle/LICENSE`.
+- File: `examples/box3_agent_call/components/box3_board/box3_ai_label.c` holds
+  the start order, pins and ILI9342C register table of its `bsp_display_new()`.
+  OneSay adapted them: no LVGL, touch panel or sensors.
+- `box3_ai_label_pictures.h` beside it holds three pictures of words, drawn with
+  Montserrat and Noto Sans SC (SIL Open Font License 1.1). No font is included.
+
 ### Patch for codec_board (the board example)
 
 - Upstream: `tempotian/codec_board` 1.0.2 (part 2)
@@ -43,7 +53,7 @@ The ESP-IDF component manager downloads these from https://components.espressif.
 | `espressif/esp_peer` | 1.5.7 | **Yes: the ICE agent and WebRTC transport** | RTC media and data transport |
 | `espressif/esp_audio_codec` | 2.3.0 | Yes | Opus encode and decode |
 | `espressif/esp_audio_effects` | 1.1.0 | Yes | Audio conversion |
-| `espressif/esp_muxer` | 1.2.3 | Yes | Dependency of capture |
+| `espressif/esp_muxer` | 1.2.4 | Yes | Dependency of capture |
 | `espressif/esp_capture` | 0.7.11 | No | Audio capture path |
 | `espressif/gmf_core` | 0.7.10 | No | Capture pipeline |
 | `espressif/gmf_audio` | 0.7.2 | No | Capture pipeline |
@@ -73,15 +83,16 @@ The ESP-IDF component manager downloads these from https://components.espressif.
 | `espressif/esp_websocket_client` (https://github.com/espressif/esp-protocols) | `70bf122fc8bc74622dcf7e15233b5b2af9088df5` | Apache-2.0 |
 | `espressif/esp_libsrtp` | 1.0.0 | BSD (Cisco) |
 | `espressif/cjson` | 1.7.19 | MIT |
-| `espressif/dl_fft` | 0.7.0 | MIT |
+| `espressif/dl_fft` | 0.8.0 | MIT |
 | `espressif/esp-dsp` | 1.6.0 | Apache-2.0 |
 | `espressif/esp_codec_dev` | 1.4.0 | Apache-2.0. ES8311 and ES7210 drivers for the board example |
 | `espressif/cmake_utilities` | 0.5.3 | Apache-2.0 |
-| `espressif/esp32-camera` | 2.1.8 | Apache-2.0 |
+| `espressif/esp_lcd_ili9341` | 2.1.0 | Apache-2.0. Panel driver of the BOX-3 example, only in a build that shows the AI mark |
+| `espressif/esp32-camera` | 2.2.0 | Apache-2.0 |
 | `espressif/esp_cam_sensor` | 1.7.0 | Apache-2.0 |
-| `espressif/esp_h264` | 1.4.1 | Apache-2.0. Not linked for audio; video codecs may carry patent terms of their own |
-| `espressif/esp_jpeg` | 1.3.1 | Apache-2.0 |
-| `espressif/esp_sccb_intf` | 0.0.9 | Apache-2.0 |
+| `espressif/esp_h264` | 1.5.1 | Apache-2.0. Not linked for audio; video codecs may carry patent terms of their own |
+| `espressif/esp_jpeg` | 1.3.2 | Apache-2.0 |
+| `espressif/esp_sccb_intf` | 1.0.0 | Apache-2.0 |
 | `espressif/usb` | 1.5.0 | Apache-2.0 |
 | `espressif/usb_host_uvc` | 2.4.2 | Apache-2.0 |
 

@@ -17,6 +17,9 @@
 #include <time.h>
 
 #include "agent_call.h"
+#if BOX3_AI_LABEL
+#include "box3_ai_label.h"
+#endif
 #include "codec_board.h"
 #include "codec_init.h"
 #include "driver/gpio.h"
@@ -48,6 +51,7 @@
 #define BOARD_MIN_TRUSTED_UNIX 1767225600LL /* 2026-01-01T00:00:00Z */
 #define BOARD_WIFI_UP BIT0
 #define BOARD_NEXT_CALL_GPIO GPIO_NUM_0 /* the BOX-3's BOOT button, low when pressed */
+#define BOARD_MUTE_GPIO GPIO_NUM_1 /* esp-bsp's BSP_MUTE_STATUS for the BOX-3: low when the microphone is muted */
 #define BOARD_KEY_SLOTS 8U
 #define BOARD_AUTHORIZATION_PREFIX "ONESAY_AWAIT_AUTHORIZATION "
 #define BOARD_REQUEST_BYTES 2048U
@@ -55,6 +59,7 @@
 #define BOARD_AGENT_IDLE_END_MS 0U /* 0: off, agent_call's default for agent_idle_end_ms; a pause in the conversation does not end the call */
 #define BOARD_RATE 16000U
 #define BOARD_IN_SLOTS 4U
+#define BOARD_CAPTURE_CHANNELS 2U /* what the AEC source reads: the slots of its channel mask, packed: microphone, reference */
 #define BOARD_OUT_CHANNELS 2U
 #define BOARD_RENDER_FRAMES 640U /* one conversion chunk at the codec's rate */
 /* Judged by ear on one board. esp_codec_dev's curve, 0..100 is -50..0 dB on the ES8311's DAC register: 93 is -3.5 dB. */
@@ -668,7 +673,15 @@ static onesay_err_t board_media_init(void) {
     char barge_vad[4] = {0};
     board_vad = board_read("barge_vad", barge_vad, sizeof(barge_vad)) && strcmp(barge_vad, "1") == 0 ?
         vad_create_with_param(VAD_MODE_3, (int)BOARD_RATE, BOARD_VAD_FRAME_MS, BOARD_VAD_MIN_SPEECH_MS, BOARD_VAD_MIN_NOISE_MS) : NULL;
-    const bool ready = init == 0 && record_open == ESP_CODEC_DEV_OK && playback_open == ESP_CODEC_DEV_OK && aec_open;
+#if BOX3_AI_LABEL
+    /* The AI mark is drawn here, once, before the network: a call never begins without it. label_lang in NVS: zh (the default), en or ja. */
+    char label_lang[4] = {0};
+    (void)board_read("label_lang", label_lang, sizeof(label_lang));
+    const bool label = box3_ai_label_start(get_i2c_bus_handle(0), label_lang);
+#else
+    const bool label = true;
+#endif
+    const bool ready = init == 0 && record_open == ESP_CODEC_DEV_OK && playback_open == ESP_CODEC_DEV_OK && aec_open && label;
     printf("ONESAY_BOARD_MEDIA {\"init_codec\":%d,\"record_open\":%d,\"playback_open\":%d,\"speaker_volume\":%d,\"reference_input\":%d,\"aec\":%s,\"aec_source\":\"esp_capture\",\"vad\":%s,\"ready\":%s}\n",
         init, record_open, playback_open, BOARD_SPEAKER_VOLUME, reference_input, aec_open ? "true" : "false",
         board_vad != NULL ? "true" : "false", ready ? "true" : "false");
@@ -706,9 +719,9 @@ int __wrap_esp_codec_dev_read(esp_codec_dev_handle_t handle, void *data, int len
     static int32_t mic_peak, ref_peak; /* 32767 or 32768 is a clipped input */
     static uint32_t level_samples;
     const int16_t *tdm = data;
-    const size_t frames = (size_t)len / (BOARD_IN_SLOTS * sizeof(int16_t));
+    const size_t frames = (size_t)len / (BOARD_CAPTURE_CHANNELS * sizeof(int16_t));
     for (size_t i = 0U; i < frames; i++) {
-        const int16_t mic = tdm[i * BOARD_IN_SLOTS], ref = tdm[i * BOARD_IN_SLOTS + 1U]; /* slot 0 the microphone, slot 1 the reference */
+        const int16_t mic = tdm[i * BOARD_CAPTURE_CHANNELS], ref = tdm[i * BOARD_CAPTURE_CHANNELS + 1U]; /* microphone, then reference */
         mic_sum += (uint64_t)((int32_t)mic * mic);
         ref_sum += (uint64_t)((int32_t)ref * ref);
         mic_peak = MAX(mic_peak, abs((int32_t)mic));
@@ -1062,6 +1075,9 @@ static bool board_end_requested(void *context) {
 /* Your firmware hook app_main calls after each summary. In the standing mode BOOT starts the next call. In the Human-started mode, or when
  * the network did not come up (it is brought up once per boot), it returns false and the board stops after one call: reset it. */
 bool onesay_agent_call_wait_next_call(void) {
+#if BOX3_AI_LABEL
+    box3_ai_label_hide(); /* the call and its release are over */
+#endif
     if (!board_standing_mode || board_last_network != ONESAY_OK || !board_button_ready()) return false;
     while (board_button_down()) vTaskDelay(pdMS_TO_TICKS(50)); /* the press that hung up must end first */
     printf("ONESAY_BOARD_NEXT_CALL press BOOT to start the next call\n");
@@ -1069,6 +1085,16 @@ bool onesay_agent_call_wait_next_call(void) {
     while (!board_button_down()) vTaskDelay(pdMS_TO_TICKS(50));
     while (board_button_down()) vTaskDelay(pdMS_TO_TICKS(50));
     return true;
+}
+
+/* The BOX-3's mute button cuts the microphone's data in hardware and stays on over a reset; the codec still answers, so nothing else shows it.
+ * Read only: the board drives this pin. */
+static void board_print_mute(void) {
+    const gpio_config_t io = {.pin_bit_mask = 1ULL << BOARD_MUTE_GPIO, .mode = GPIO_MODE_INPUT};
+    if (gpio_config(&io) != ESP_OK) return;
+    const bool muted = gpio_get_level(BOARD_MUTE_GPIO) == 0;
+    printf("ONESAY_BOARD_MUTE {\"muted\":%s}\n", muted ? "true" : "false");
+    if (muted) printf("ONESAY_BOARD_HINT the mute button on top of the board is on: press it once and run the mic check again\n");
 }
 
 onesay_err_t onesay_agent_call_configure(onesay_agent_call_config_t *config) {
@@ -1092,6 +1118,9 @@ onesay_err_t onesay_agent_call_configure(onesay_agent_call_config_t *config) {
     static onesay_err_t media_result = ONESAY_ERR_AUDIO_CAPTURE;
     if (!media_tried) {
         media_tried = true;
+#if BOX3_AI_LABEL_NOT_SET
+        printf("ONESAY_BOARD_HINT CONFIG_ONESAY_AI_VOICE_LABEL is not set: the screen shows no AI mark (README.md)\n");
+#endif
         media_result = board_media_init();
     }
     const onesay_err_t media = media_result;
@@ -1100,6 +1129,7 @@ onesay_err_t onesay_agent_call_configure(onesay_agent_call_config_t *config) {
     char mic_check[4] = {0};
     if (media == ONESAY_OK && board_read("mic_check", mic_check, sizeof(mic_check)) && board_mic_check_on(mic_check)) {
         printf("ONESAY_BOARD_MIC_CHECK {\"seconds\":30}\n");
+        board_print_mute();
         fflush(stdout);
         board_level_on = true; /* the mic check prints its levels in any build; no call runs */
         const onesay_err_t started = board_capture_start(NULL);
@@ -1172,5 +1202,12 @@ onesay_err_t onesay_agent_call_configure(onesay_agent_call_config_t *config) {
     config->agent_idle_end_ms = BOARD_AGENT_IDLE_END_MS;
     config->room_device_and_agent_only = true; /* nobody else joins the Room; the Agent starts from your owner-side tool, or from the service when agent_prof is set */
     config->barge_in_optional = true; /* no button */
+#if BOX3_AI_LABEL
+    /* The call begins to connect right after this function, so the mark is on before it. It stays on over a reconnect and until the next-call step. */
+    if (!box3_ai_label_show()) {
+        printf("ONESAY_BOARD_HINT the screen's light did not go on: this build shows the AI mark in every call, so no call begins\n");
+        return ONESAY_ERR_AUDIO_CAPTURE;
+    }
+#endif
     return ONESAY_OK;
 }

@@ -9,6 +9,18 @@ config ONESAY_RTC_ENABLED
         Load this component's sdkconfig.rtc.defaults before project defaults.
         The build checks the required audio and security configuration.
 
+config ONESAY_RTC_ALLOW_UNTESTED_COMPONENTS
+    bool "Build RTC with component versions OneSay has not built"
+    depends on ONESAY_RTC_ENABLED
+    default n
+    help
+        The component's idf_component.yml fixes the version of every component
+        the RTC build takes from the ESP Component Registry, and the build
+        stops when the project's dependencies.lock holds another version.
+        Set this only when you moved a version on purpose: the build then
+        warns instead of stopping, and the result is a set OneSay has not
+        built.
+
 config ONESAY_RTC_SIGNALING_TASK_STACK_SIZE
     int "LiveKit signaling WebSocket client task stack (bytes)"
     range 6144 16384

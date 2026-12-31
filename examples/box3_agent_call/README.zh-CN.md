@@ -44,6 +44,7 @@ NVS键（`onesay_board`命名空间）：
 | `environment`（可选） | `0`表示`ONESAY_ENVIRONMENT_CUSTOM`（按字符`'0'`映射，需在`idf.py set-target`前在`sdkconfig.defaults`中配置两个地址）；省略或其他值均使用生产环境（`ONESAY_ENVIRONMENT_PRODUCTION`） |
 | `spk_volume`（可选） | `0`到`100`（默认`70`） |
 | `ntp_server`（可选） | SNTP时间服务器（默认`pool.ntp.org`） |
+| `label_lang`（可选） | AI标识的语言：`zh`（默认）、`en`或`ja`；仅在显示标识的固件中读取 |
 | `mic_check`（可选） | 设为`1`时输出30秒麦克风电平并在联网前停止 |
 | `barge_vad`（可选） | 设为`1`时在本地计时插话耗时并写入通话摘要（默认关闭；实际打断由服务端VAD触发） |
 
@@ -55,15 +56,22 @@ NVS键（`onesay_board`命名空间）：
 
 **就绪提示音。** 连接后在首次收到Agent音频前（最长75秒），麦克风发送静音，随后播放短促提示音提示可以说话。请调整`spk_volume`避免扬声器参考信号削波。
 
+**AI标识。** 开发板可以在每次通话期间用屏幕说明正在说话的是AI：`AI生成语音`、`AI-generated voice`或`AI生成音声`。部分地区的规定要求显示。由`sdkconfig.defaults`中的一行决定，请在`idf.py set-target`之前设置：
+
+- `CONFIG_ONESAY_AI_VOICE_LABEL="on"`：从开始连接前到通话结束，标识一直点亮。屏幕无法启动的开发板不会发起通话，并打印原因。
+- `CONFIG_ONESAY_AI_VOICE_LABEL="off"`：屏幕保持熄灭。
+
+不写这一行时按`"off"`构建，构建输出和启动日志都会提示。写成其他值时构建会停止。程序无法发现屏幕或排线损坏，请在每块开发板上看一次屏幕。
+
 ## 构建和运行
 
 在已激活ESP-IDF 6.0.2环境的终端中（按乐鑫[v6.0.2快速入门](https://docs.espressif.com/projects/esp-idf/zh_CN/v6.0.2/esp32s3/get-started/index.html)安装），复制示例并按生产环境构建：
 
 ```bash
 cd ~
-[ -d onesay-esp32-sdk ] || git clone --branch v0.1.13 https://github.com/OneSay-AI/onesay-esp32-sdk.git
+[ -d onesay-esp32-sdk ] || git clone --branch v0.2.0 https://github.com/OneSay-AI/onesay-esp32-sdk.git
 [ -d ~/my_call ] || cp -r onesay-esp32-sdk/examples/box3_agent_call ~/my_call
-[ -d ~/my_call/components/onesay ] || git clone --branch v0.1.13 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_call/components/onesay
+[ -d ~/my_call/components/onesay ] || git clone --branch v0.2.0 https://github.com/OneSay-AI/onesay-esp32-sdk.git ~/my_call/components/onesay
 cd ~/my_call
 python -m pip install idf-component-manager==3.1.2
 python setup_codec_board.py

@@ -16,3 +16,9 @@ dependencies:
     require: private
     matches:
     - if: $CONFIG{ONESAY_RTC_ENABLED} == True
+  ## The driver of the BOX-3's ILI9342C panel, the one esp-bsp's esp-box-3 uses. Fetched only for a build that shows the AI mark.
+  espressif/esp_lcd_ili9341:
+    version: "==2.1.0"
+    require: private
+    matches:
+    - if: '$CONFIG{ONESAY_AI_VOICE_LABEL} == "on"'

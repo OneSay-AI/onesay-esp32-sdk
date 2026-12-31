@@ -9,6 +9,18 @@
 #include "livekit.h"
 #include <stdatomic.h>
 
+/* The time that has passed on your firmware's local clock, for the receive bounds. That clock may be the wall clock, which SNTP corrects in the
+ * middle of a call: a step back is no time, never an error. `at` is the clock's own answer; 0 means that it has none. */
+typedef struct {
+    uint64_t at, elapsed;
+} onesay_rtc_local_time_t;
+static inline bool onesay_rtc_local_time_read(onesay_rtc_local_time_t *t,const onesay_rtc_packet_clock_t *clock) {
+    const uint64_t at=clock->now_unix_ms(clock->context);
+    if(!at)return false;
+    if(at>t->at)t->elapsed+=at-t->at;
+    t->at=at;return true;
+}
+
 typedef struct onesay_rtc_packet_owner onesay_rtc_packet_owner_t;
 typedef struct onesay_rtc_stream_owner onesay_rtc_stream_owner_t;
 typedef struct onesay_rtc_rpc_owner onesay_rtc_rpc_owner_t;
